@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeLine Mesh — Offline Disaster Communication Network</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Top utility bar -->
+<div class="top-bar">
+  <span>Government of India &nbsp;|&nbsp; Ministry of Home Affairs</span>
+  <div>
+    <span>English</span>
+    <a href="#">हिन्दी</a>
+    <a href="#">Screen Reader</a>
+    <a href="#">Skip to Content</a>
+  </div>
+</div>
+
+<!-- Site Header -->
+<div class="site-header">
+  <div class="header-logo">🌐</div>
+  <div class="header-text">
+    <div class="org-name">National Disaster Communication Initiative &nbsp;|&nbsp; Ministry of Home Affairs, Government of India</div>
+    <h1>LifeLine Mesh</h1>
+    <div class="tagline">Offline-First Peer-to-Peer Disaster Communication Network</div>
+  </div>
+  <div class="header-right">
+    <span class="node-count" id="hdr-nodes">9</span>
+    Active Mesh Nodes<br>
+    <span style="color:#c0392b;font-weight:600" id="hdr-sos">0</span> Active Alerts
+  </div>
+</div>
+
+<!-- Main Navigation -->
+<nav class="main-nav">
+  <ul>
+    <li><a href="index.html" class="active"><span class="nav-home-icon">🏠</span>Home</a></li>
+    <li><a href="sos.html">🚨 Emergency SOS</a></li>
+    <li><a href="map.html">🗺 Disaster Map</a></li>
+    <li><a href="resources.html">📦 Resources</a></li>
+    <li><a href="updates.html">📢 Updates</a></li>
+    <li><a href="mesh_network.html">📡 Mesh Network</a></li>
+    <li><a href="rescue.html">🚁 Rescue System</a></li>
+    <li><a href="early_warning.html">⚠ Early Warning</a></li>
+    <li><a href="gamification.html">🏅 Profile</a></li>
+  </ul>
+</nav>
+
+<!-- Alert Ticker -->
+<div class="alert-ticker">
+  <span class="ticker-label">⚠ ALERTS</span>
+  <div class="ticker-scroll">
+    <span id="tickerText">
+      🔴 ACTIVE: Flood warning in coastal areas — move to higher ground immediately &nbsp;|&nbsp;
+      🟠 MEDICAL: Insulin needed at Sector 4 relief camp &nbsp;|&nbsp;
+      🟡 ROUTE: NH-44 bridge collapsed — use bypass via Ring Road &nbsp;|&nbsp;
+      🟢 SUPPLY: Clean water available at Government School, capacity 200 &nbsp;|&nbsp;
+      🔵 INFO: Relief camp operational at City Stadium — food and shelter available
+    </span>
+  </div>
+</div>
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+  <div class="hero-content">
+    <h2>Disaster-Resilient Communication for Every Citizen</h2>
+    <p>LifeLine Mesh operates without internet — connecting communities through peer-to-peer mesh networking during floods, earthquakes, and cyclones.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="n" id="stat-nodes">9</div><div class="l">Active Nodes</div></div>
+      <div class="hero-stat"><div class="n" id="stat-sos">0</div><div class="l">SOS Alerts</div></div>
+      <div class="hero-stat"><div class="n">4</div><div class="l">Resources Listed</div></div>
+      <div class="hero-stat"><div class="n" id="stat-updates">0</div><div class="l">Community Posts</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="two-col">
+    <div>
+      <!-- Quick Actions -->
+      <div class="section-title">Quick Access</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:20px">
+        <a href="sos.html" class="quick-action red-action">
+          <span class="qa-icon">🚨</span>
+          <span class="qa-label">Emergency SOS</span>
+          <span class="qa-desc">Photo + GPS + Priority Broadcast</span>
+        </a>
+        <a href="map.html" class="quick-action">
+          <span class="qa-icon">🗺</span>
+          <span class="qa-label">Disaster Map</span>
+          <span class="qa-desc">Live colour-coded incident markers</span>
+        </a>
+        <a href="mesh_network.html" class="quick-action">
+          <span class="qa-icon">📡</span>
+          <span class="qa-label">Mesh Network</span>
+          <span class="qa-desc">Connect to nearby devices</span>
+        </a>
+        <a href="rescue.html" class="quick-action">
+          <span class="qa-icon">🚁</span>
+          <span class="qa-label">Rescue System</span>
+          <span class="qa-desc">Dispatch teams &amp; notify users</span>
+        </a>
+        <a href="early_warning.html" class="quick-action">
+          <span class="qa-icon">⚠</span>
+          <span class="qa-label">Early Warning</span>
+          <span class="qa-desc">Detect disaster before it hits</span>
+        </a>
+        <a href="resources.html" class="quick-action">
+          <span class="qa-icon">📦</span>
+          <span class="qa-label">Resources</span>
+          <span class="qa-desc">Water, food, shelter, medical</span>
+        </a>
+        <a href="updates.html" class="quick-action">
+          <span class="qa-icon">📢</span>
+          <span class="qa-label">Community Updates</span>
+          <span class="qa-desc">Broadcast info to mesh</span>
+        </a>
+      </div>
+
+      <!-- Live SOS Feed -->
+      <div class="section-title">🔴 Live SOS Feed</div>
+      <div id="sosFeed"></div>
+      <div style="text-align:center;margin-top:12px">
+        <a href="sos.html" class="btn btn-red">View All &amp; Send SOS →</a>
+      </div>
+    </div>
+
+    <div>
+      <!-- Profile / XP -->
+      <div class="section-title">Your Responder Profile</div>
+      <div class="card">
+        <div class="card-header">⚡ XP &amp; Level Progress</div>
+        <div id="xp-widget">Loading...</div>
+        <div style="text-align:center;margin-top:12px">
+          <a href="gamification.html" class="btn btn-outline" style="font-size:12px;padding:7px 16px">View Achievements →</a>
+        </div>
+      </div>
+
+      <!-- Join Network -->
+      <div class="card" style="text-align:center;padding:24px">
+        <div style="font-size:42px;margin-bottom:10px">📡</div>
+        <div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:6px;font-family:'Noto Serif',serif">Join Local Mesh Network</div>
+        <div style="font-size:13px;color:#666;margin-bottom:18px;line-height:1.6">
+          Connect your device to the offline peer-to-peer disaster communication network in your area
+        </div>
+        <button class="btn btn-green btn-full" id="joinBtn" onclick="joinNetwork()" style="padding:13px;font-size:14px">
+          📡 Join Network
+        </button>
+      </div>
+
+      <!-- How it works -->
+      <div class="card">
+        <div class="card-header">ℹ How LifeLine Mesh Works</div>
+        <ul class="precaution-list">
+          <li><span class="step-num">1</span><span>Every device becomes a <b>mesh node</b> — no internet required</span></li>
+          <li><span class="step-num">2</span><span>SOS messages <b>hop automatically</b> from device to device via BLE &amp; WiFi-Direct</span></li>
+          <li><span class="step-num">3</span><span>Messages are <b>priority-tagged</b> so critical alerts reach rescuers first</span></li>
+          <li><span class="step-num">4</span><span>Map tiles and app files are <b>cached offline</b> before disaster hits</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="site-footer">
+  LifeLine Mesh — Offline Disaster Communication Network &nbsp;|&nbsp;
+  Developed under National Disaster Management Initiative &nbsp;|&nbsp;
+  <a href="#">Contact</a> &nbsp;|&nbsp; <a href="#">Help</a> &nbsp;|&nbsp; <a href="#">Accessibility</a>
+</div>
+
+<div id="toast" class="toast"></div>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
+<script src="script.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const sos = JSON.parse(localStorage.getItem('sos_messages') || '[]');
+    const upd = JSON.parse(localStorage.getItem('community_updates') || '[]');
+    document.getElementById('stat-sos').textContent     = sos.length;
+    document.getElementById('hdr-sos').textContent      = sos.length;
+    document.getElementById('stat-updates').textContent = upd.length;
+  });
+</script>
+</body>
+</html>

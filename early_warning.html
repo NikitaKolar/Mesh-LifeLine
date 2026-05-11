@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Early Warning System — LifeLine Mesh</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.threat-bar-bg {
+  height: 24px; border-radius: 3px;
+  background: linear-gradient(90deg, #1e8449 0%, #d4ac0d 45%, #e67e22 72%, #c0392b 100%);
+  position: relative; overflow: visible; margin-bottom: 6px;
+}
+.threat-needle {
+  position: absolute; top: -4px; width: 4px; height: 32px;
+  background: white; border-radius: 2px;
+  box-shadow: 0 0 8px rgba(0,0,0,0.7);
+  transition: left 1.2s ease;
+}
+.threat-labels { display:flex; justify-content:space-between; font-size:10px; color:#666; font-weight:600; }
+.threat-score  { font-size:38px; font-weight:700; text-align:center; margin-bottom:2px; }
+.threat-label  { text-align:center; font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:14px; }
+.clr-low      { color:#1e8449; }
+.clr-medium   { color:#d4ac0d; }
+.clr-high     { color:#e67e22; }
+.clr-critical { color:#c0392b; animation:blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.sensor-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+.sc {
+  background:white; border:1px solid #d0d7e2; border-radius:4px;
+  padding:12px 10px; text-align:center; position:relative; transition:all 0.3s;
+}
+.sc.alert { border-color:#c0392b; background:#fff8f8; }
+.sc.warn  { border-color:#d4ac0d; background:#fefdf0; }
+.sc .si   { font-size:24px; margin-bottom:4px; }
+.sc .sn   { font-size:10px; color:#888; font-weight:600; text-transform:uppercase; letter-spacing:0.4px; }
+.sc .sv   { font-size:19px; font-weight:700; color:#003087; margin:3px 0 1px; }
+.sc .su   { font-size:10px; color:#bbb; }
+.sc .ss   { font-size:10px; font-weight:700; padding:2px 7px; border-radius:2px; display:inline-block; margin-top:5px; }
+.ss.normal { background:#eafaf1; color:#1e8449; }
+.ss.warn   { background:#fefde7; color:#9a7d0a; }
+.ss.danger { background:#fdf0ef; color:#c0392b; }
+.spulse    { position:absolute; top:7px; right:7px; width:8px; height:8px; border-radius:50%; background:#1e8449; }
+.spulse.warn   { background:#d4ac0d; animation:blink 1.5s infinite; }
+.spulse.danger { background:#c0392b; animation:blink 0.8s infinite; }
+
+.pred-card {
+  background:white; border:1px solid #d0d7e2; border-left:5px solid #003087;
+  border-radius:4px; padding:14px 16px; margin-bottom:10px;
+}
+.pred-card.critical { border-left-color:#c0392b; background:#fff8f8; }
+.pred-card.high     { border-left-color:#e67e22; background:#fffaf5; }
+.pred-card.medium   { border-left-color:#d4ac0d; background:#fefdf0; }
+.pred-card.low      { border-left-color:#1e8449; background:#f8fff9; }
+.pred-hdr  { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.pred-name { font-size:14px; font-weight:700; }
+.pred-body { font-size:13px; color:#444; margin-bottom:8px; line-height:1.5; }
+.pred-btns { display:flex; gap:8px; }
+.pb { padding:5px 12px; border-radius:3px; font-size:11px; font-weight:600; cursor:pointer; border:none; font-family:'Noto Sans',sans-serif; }
+.pb.send    { background:#c0392b; color:white; }
+.pb.dismiss { background:#eee; color:#555; }
+
+.contact-item { display:flex; align-items:center; gap:10px; padding:9px 12px; background:white; border:1px solid #e8edf5; border-radius:3px; margin-bottom:6px; }
+.cavatar { width:34px; height:34px; border-radius:50%; background:#003087; color:white; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+.cname  { font-size:13px; font-weight:600; }
+.crole  { font-size:11px; color:#888; }
+.cstatus { margin-left:auto; font-size:10px; font-weight:700; padding:2px 8px; border-radius:2px; }
+.cstatus.on  { background:#eafaf1; color:#1e8449; }
+.cstatus.off { background:#eef1f8; color:#888; }
+
+.tl { list-style:none; padding-left:20px; border-left:2px solid #e0e5f0; }
+.tl li { margin-bottom:12px; padding-left:12px; position:relative; font-size:12px; }
+.tl li::before { content:''; position:absolute; left:-7px; top:4px; width:10px; height:10px; border-radius:50%; background:#003087; border:2px solid white; }
+
+.modal-bg { position:fixed; inset:0; background:rgba(0,0,80,0.5); z-index:9998; display:none; align-items:center; justify-content:center; }
+.modal-bg.show { display:flex; }
+.modal-box { background:white; border-radius:6px; padding:26px; max-width:440px; width:90%; border-top:5px solid #c0392b; box-shadow:0 8px 32px rgba(0,0,80,0.2); }
+.cdown-ring { width:68px; height:68px; margin:0 auto 10px; position:relative; }
+.cdown-ring svg { transform:rotate(-90deg); }
+.ring-bg   { fill:none; stroke:#f0e0e0; stroke-width:6; }
+.ring-fill { fill:none; stroke:#c0392b; stroke-width:6; stroke-linecap:round; stroke-dasharray:188; transition:stroke-dashoffset 1s linear; }
+.cdown-num { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:#c0392b; }
+
+.prog-wrap { background:#eee; border-radius:10px; height:6px; overflow:hidden; margin:4px 0; }
+.prog-bar  { height:100%; border-radius:10px; background:#003087; transition:width 1s; }
+
+.ew-toast { position:fixed; bottom:20px; right:20px; background:#1a1a2e; color:white; padding:12px 18px; border-radius:4px; font-size:13px; z-index:9999; max-width:300px; display:none; box-shadow:0 4px 16px rgba(0,0,0,0.3); }
+.ew-toast.show { display:block; animation:slidein 0.3s ease; }
+.ew-toast.success { border-left:4px solid #1e8449; }
+.ew-toast.danger  { border-left:4px solid #c0392b; }
+@keyframes slidein { from{transform:translateY(10px);opacity:0} to{transform:translateY(0);opacity:1} }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span>Government of India &nbsp;|&nbsp; Ministry of Home Affairs</span>
+  <div><a href="#">हिन्दी</a><a href="#">Screen Reader</a></div>
+</div>
+
+<div class="site-header">
+  <div class="header-logo">🌐</div>
+  <div class="header-text">
+    <div class="org-name">National Disaster Communication Initiative &nbsp;|&nbsp; Ministry of Home Affairs</div>
+    <h1>LifeLine Mesh</h1>
+    <div class="tagline">Early Warning &amp; Predictive Disaster Detection System</div>
+  </div>
+  <div class="header-right">
+    <span style="font-size:11px;color:#888">System Status</span><br>
+    <span id="sysStatus" style="font-size:13px;font-weight:700;color:#1e8449">● MONITORING</span>
+  </div>
+</div>
+
+<nav class="main-nav">
+  <ul>
+    <li><a href="index.html"><span class="nav-home-icon">🏠</span>Home</a></li>
+    <li><a href="sos.html">🚨 Emergency SOS</a></li>
+    <li><a href="map.html">🗺 Disaster Map</a></li>
+    <li><a href="resources.html">📦 Resources</a></li>
+    <li><a href="updates.html">📢 Updates</a></li>
+    <li><a href="mesh_network.html">📡 Mesh Network</a></li>
+    <li><a href="rescue.html">🚁 Rescue System</a></li>
+    <li><a href="early_warning.html" class="active">⚠ Early Warning</a></li>
+    <li><a href="gamification.html">🏅 Profile</a></li>
+  </ul>
+</nav>
+
+<div class="alert-ticker">
+  <span class="ticker-label">⚠ MONITOR</span>
+  <div class="ticker-scroll">
+    <span id="ewTicker">🌊 Sensors active — monitoring rainfall, seismic, wind, temperature, water level &nbsp;|&nbsp; Auto-SOS fires when threat crosses threshold &nbsp;|&nbsp; Press "Simulate Alert" to demo a critical scenario</span>
+  </div>
+</div>
+
+<div class="container" style="padding-top:20px">
+  <div style="display:grid;grid-template-columns:1fr 1fr 320px;gap:18px">
+
+    <!-- COL 1: Threat meter + sensors -->
+    <div>
+      <div class="section-title">📊 Live Threat Assessment</div>
+      <div class="card">
+        <div class="card-header">🎯 Overall Threat Level</div>
+        <div class="threat-score clr-low" id="tScore">--</div>
+        <div class="threat-label clr-low" id="tLabel">Calculating...</div>
+        <div style="position:relative;margin:10px 0 20px">
+          <div class="threat-bar-bg">
+            <div class="threat-needle" id="tNeedle" style="left:5%"></div>
+          </div>
+          <div class="threat-labels">
+            <span>LOW</span><span>MODERATE</span><span>HIGH</span><span>CRITICAL</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#888">
+          <span>Last scan: <b id="lastScan">—</b></span>
+          <span>Next scan: <b id="nextScan" style="color:#003087">30s</b></span>
+        </div>
+      </div>
+
+      <div class="section-title">📡 Environmental Sensors</div>
+      <div class="sensor-grid" id="sensorGrid">
+        <div class="sc"><div class="si">⏳</div><div class="sn">Loading</div></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <button class="btn" onclick="runScan(false)" style="flex:1;padding:9px">🔄 Run Scan</button>
+        <button class="btn btn-red" onclick="runScan(true)" style="flex:1;padding:9px">⚡ Simulate Alert</button>
+      </div>
+    </div>
+
+    <!-- COL 2: Predictions + history -->
+    <div>
+      <div class="section-title">🔮 Disaster Predictions</div>
+      <div id="predList"><p style="font-size:13px;color:#aaa;text-align:center;padding:20px">Running analysis...</p></div>
+
+      <div class="section-title" style="margin-top:8px">📋 Detection Log</div>
+      <div class="card" style="padding:16px">
+        <ul class="tl" id="detLog"><li style="color:#aaa">No events yet</li></ul>
+      </div>
+    </div>
+
+    <!-- COL 3: Contacts + settings + precautions -->
+    <div>
+      <div class="section-title">📞 Emergency Contacts</div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header red-header">🚨 Auto-SOS Recipients</div>
+        <p style="font-size:12px;color:#666;margin-bottom:10px;line-height:1.5">Notified automatically when threat crosses HIGH level</p>
+        <div id="contactList"></div>
+        <button class="btn btn-outline btn-full" onclick="addContact()" style="padding:7px;font-size:12px;margin-top:8px">➕ Add Contact</button>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header gold-header">⚙ Auto-SOS Settings</div>
+        <div style="margin-bottom:10px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="autoOn" checked style="width:15px;height:15px;accent-color:#003087"> Enable Auto-SOS
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Trigger at Score</label>
+          <select id="threshold" class="form-control">
+            <option value="50">Moderate (50+)</option>
+            <option value="65" selected>High (65+)</option>
+            <option value="80">Critical (80+)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Countdown Delay</label>
+          <select id="delay" class="form-control">
+            <option value="10">10 seconds</option>
+            <option value="30" selected>30 seconds</option>
+            <option value="60">60 seconds</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header gold-header">🛡 Current Precautions</div>
+        <ul class="precaution-list" id="precList">
+          <li><span class="step-num" style="background:#1e8449">✓</span><span>All readings normal — no action needed</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Auto-SOS Modal -->
+<div class="modal-bg" id="sosModal">
+  <div class="modal-box">
+    <div style="font-size:18px;font-weight:700;color:#c0392b;margin-bottom:6px">🚨 Auto-SOS Countdown</div>
+    <div style="font-size:13px;color:#555;margin-bottom:14px;line-height:1.6" id="modalTxt">Threat detected. Auto-SOS will broadcast in:</div>
+    <div class="cdown-ring">
+      <svg width="68" height="68" viewBox="0 0 68 68">
+        <circle class="ring-bg"   cx="34" cy="34" r="30"/>
+        <circle class="ring-fill" id="cRing" cx="34" cy="34" r="30" style="stroke-dashoffset:0"/>
+      </svg>
+      <div class="cdown-num" id="cNum">30</div>
+    </div>
+    <div style="font-size:11px;color:#888;text-align:center;margin-bottom:14px" id="modalSub"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-red btn-full" style="padding:11px" onclick="confirmSOS()">🚨 Send Now</button>
+      <button class="btn btn-outline btn-full" style="padding:11px" onclick="cancelSOS()">✕ Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer">LifeLine Mesh &nbsp;|&nbsp; Early Warning System &nbsp;|&nbsp; Offline Disaster Network</div>
+<div id="ewToast" class="ew-toast"></div>
+
+<script>
+// ── ALL SELF-CONTAINED — no script.js dependency for core functions ────────
+
+function toast(msg, type) {
+  const el = document.getElementById('ewToast');
+  el.textContent = msg;
+  el.className = 'ew-toast show ' + (type||'');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ── SENSOR DATA ───────────────────────────────────────────────────────────
+const SENSORS = [
+  { id:'rainfall',   icon:'🌧', name:'Rainfall',      unit:'mm/hr',  normal:[0,10],    warn:[10,30],   danger:[30,999], base:4   },
+  { id:'seismic',    icon:'🌍', name:'Seismic',        unit:'Richter',normal:[0,2],     warn:[2,3.5],   danger:[3.5,999],base:1.2 },
+  { id:'wind',       icon:'💨', name:'Wind Speed',     unit:'km/h',   normal:[0,40],    warn:[40,80],   danger:[80,999], base:22  },
+  { id:'waterLevel', icon:'🌊', name:'Water Level',    unit:'m',      normal:[0,2],     warn:[2,4],     danger:[4,999],  base:1.1 },
+  { id:'temperature',icon:'🌡', name:'Temperature',    unit:'°C',     normal:[15,40],   warn:[40,45],   danger:[45,999], base:28  },
+  { id:'humidity',   icon:'💧', name:'Humidity',       unit:'%',      normal:[30,80],   warn:[80,92],   danger:[92,999], base:62  },
+  { id:'pressure',   icon:'🔵', name:'Air Pressure',   unit:'hPa',    normal:[1000,1020],warn:[990,1000],danger:[0,990], base:1012},
+  { id:'soilMoist',  icon:'🟤', name:'Soil Moisture',  unit:'%',      normal:[0,60],    warn:[60,80],   danger:[80,999], base:42  },
+  { id:'uvIndex',    icon:'☀',  name:'UV Index',       unit:'',       normal:[0,7],     warn:[7,10],    danger:[10,999], base:4   },
+];
+
+const DISASTERS = [
+  {
+    id:'flood', name:'⛈ Flash Flood',
+    check: s => s.rainfall > 25 || s.waterLevel > 3,
+    prob:  s => Math.min(99, Math.round((s.rainfall/30)*60 + (s.waterLevel/4)*40)),
+    eta:   s => s.rainfall > 40 ? '1–2 hours' : '3–5 hours',
+    sev:   s => s.rainfall > 40 || s.waterLevel > 3.5 ? 'critical' : 'high',
+    advice:'Move to higher ground. Avoid low-lying areas and river banks.',
+    steps: ['Move to higher ground immediately','Avoid walking through flood water','Switch off electricity at main switch','Keep emergency kit ready','Contact rescue via SOS'],
+  },
+  {
+    id:'cyclone', name:'🌀 Cyclone / Storm',
+    check: s => s.wind > 60 || s.pressure < 995,
+    prob:  s => Math.min(99, Math.round((s.wind/80)*50 + ((1010-s.pressure)/20)*50)),
+    eta:   s => s.wind > 80 ? '2–3 hours' : '6–10 hours',
+    sev:   s => s.wind > 90 || s.pressure < 985 ? 'critical' : 'high',
+    advice:'Secure loose objects. Stay indoors away from windows.',
+    steps: ['Stay indoors away from windows','Secure outdoor furniture','Fill water containers','Keep torch and battery radio','Evacuate coastal areas'],
+  },
+  {
+    id:'earthquake', name:'🌍 Earthquake',
+    check: s => s.seismic > 2.5,
+    prob:  s => Math.min(99, Math.round((s.seismic/4)*80 + 10)),
+    eta:   () => 'Imminent — no warning',
+    sev:   s => s.seismic > 4 ? 'critical' : s.seismic > 3 ? 'high' : 'medium',
+    advice:'Drop, Cover and Hold on. Move away from buildings.',
+    steps: ['Drop to hands and knees','Cover head under sturdy furniture','Hold on until shaking stops','Move away from buildings','Do not use elevators'],
+  },
+  {
+    id:'heatwave', name:'☀ Heat Wave',
+    check: s => s.temperature > 42 || s.uvIndex > 9,
+    prob:  s => Math.min(99, Math.round(((s.temperature-40)/8)*70 + (s.uvIndex/10)*30)),
+    eta:   () => 'Ongoing / next 24 hours',
+    sev:   s => s.temperature > 46 ? 'critical' : 'high',
+    advice:'Stay indoors 11am–4pm. Drink water every hour.',
+    steps: ['Stay indoors between 11AM–4PM','Drink 3+ litres water daily','Wear light cotton clothing','Never leave children in vehicles','Check on elderly neighbours'],
+  },
+  {
+    id:'landslide', name:'⛰ Landslide',
+    check: s => s.rainfall > 20 && s.soilMoist > 70,
+    prob:  s => Math.min(99, Math.round((s.rainfall/30)*40 + (s.soilMoist/80)*60)),
+    eta:   s => s.soilMoist > 85 ? '1–3 hours' : '4–8 hours',
+    sev:   s => s.soilMoist > 85 && s.rainfall > 30 ? 'critical' : 'high',
+    advice:'Evacuate slopes immediately. Avoid hilly roads.',
+    steps: ['Evacuate slopes and hills immediately','Avoid hilly/unstable roads','Listen for cracking tree sounds','Move to open flat ground','Report blocked roads via app'],
+  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let vals = {};
+let threats = [];
+let cdownInterval = null;
+let autoSosTimer = null;
+let scanTick = 30;
+let tickInterval;
+let pendingThreat = null;
+
+const DEFAULT_CONTACTS = [
+  { id:1, initials:'DC', name:'District Collector',   role:'Government Authority',  notified:false },
+  { id:2, initials:'NR', name:'NDRF Team Leader',     role:'Rescue Coordination',   notified:false },
+  { id:3, initials:'CH', name:'Civil Hospital',       role:'Medical Emergency',     notified:false },
+  { id:4, initials:'FB', name:'Fire Brigade Control', role:'Fire & Rescue',         notified:false },
+  { id:5, initials:'LP', name:'Local Police Station', role:'Law Enforcement',       notified:false },
+];
+let contacts = JSON.parse(localStorage.getItem('ew_contacts')||'null') || DEFAULT_CONTACTS;
+let detLog    = JSON.parse(localStorage.getItem('ew_log')     ||'[]');
+
+// ── SENSOR READ ───────────────────────────────────────────────────────────
+function readSensors(spike) {
+  const v = {};
+  SENSORS.forEach(s => {
+    let x = s.base + (Math.random()-0.45)*(s.base*0.28);
+    if (spike) {
+      if (s.id==='rainfall')   x = 33 + Math.random()*14;
+      if (s.id==='waterLevel') x = 3.3 + Math.random()*1.1;
+      if (s.id==='wind')       x = 74 + Math.random()*18;
+      if (s.id==='pressure')   x = 987 + Math.random()*5;
+      if (s.id==='seismic')    x = 2.9 + Math.random()*1.3;
+      if (s.id==='soilMoist')  x = 77 + Math.random()*11;
+    }
+    v[s.id] = parseFloat(x.toFixed(1));
+  });
+  return v;
+}
+
+function sensorStatus(s, v) {
+  if (v >= s.danger[0] && v <= s.danger[1]) return 'danger';
+  if (v >= s.warn[0]   && v <= s.warn[1])   return 'warn';
+  return 'normal';
+}
+
+// ── RENDER SENSORS ────────────────────────────────────────────────────────
+function renderSensors() {
+  document.getElementById('sensorGrid').innerHTML = SENSORS.map(s => {
+    const v  = vals[s.id] ?? s.base;
+    const st = sensorStatus(s, v);
+    return `<div class="sc ${st==='danger'?'alert':st==='warn'?'warn':''}">
+      <div class="spulse ${st}"></div>
+      <div class="si">${s.icon}</div>
+      <div class="sn">${s.name}</div>
+      <div class="sv">${v}</div>
+      <div class="su">${s.unit}</div>
+      <div class="ss ${st}">${st.toUpperCase()}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── THREAT SCORE ──────────────────────────────────────────────────────────
+function threatScore() {
+  const danger = SENSORS.filter(s => sensorStatus(s, vals[s.id]) === 'danger').length;
+  const warn   = SENSORS.filter(s => sensorStatus(s, vals[s.id]) === 'warn').length;
+  return Math.min(99, danger*18 + warn*7);
+}
+
+function threatLevel(score) {
+  if (score >= 75) return { label:'CRITICAL', cls:'clr-critical' };
+  if (score >= 55) return { label:'HIGH',     cls:'clr-high'     };
+  if (score >= 30) return { label:'MODERATE', cls:'clr-medium'   };
+  return{ label:'LOW',      cls:'clr-low'      };
+}
+
+// ── RENDER METER ──────────────────────────────────────────────────────────
+function renderMeter(score) {
+  const lv = threatLevel(score);
+  const sc = document.getElementById('tScore');
+  const lb = document.getElementById('tLabel');
+  sc.textContent = score;
+  sc.className   = 'threat-score ' + lv.cls;
+  lb.textContent = lv.label;
+  lb.className   = 'threat-label ' + lv.cls;
+  document.getElementById('tNeedle').style.left = `calc(${Math.min(score,98)}% - 2px)`;
+  document.getElementById('lastScan').textContent = new Date().toLocaleTimeString();
+}
+
+// ── RENDER PREDICTIONS ────────────────────────────────────────────────────
+function renderPredictions() {
+  threats = DISASTERS.filter(d => d.check(vals));
+  const el = document.getElementById('predList');
+  const pColors = { critical:'#c0392b', high:'#e67e22', medium:'#d4ac0d', low:'#1e8449' };
+
+  if (!threats.length) {
+    el.innerHTML = `<div class="pred-card low">
+      <div class="pred-hdr"><span class="pred-name">✅ All Clear</span><span style="font-size:11px;color:#aaa">${new Date().toLocaleTimeString()}</span></div>
+      <div class="pred-body">No disaster indicators detected. All sensors within safe limits.</div>
+    </div>`;
+    renderPrecautions([]);
+    return;
+  }
+
+  el.innerHTML = threats.map(d => {
+    const p  = d.prob(vals);
+    const sv = d.sev(vals);
+    const c  = pColors[sv];
+    return `<div class="pred-card ${sv}">
+      <div class="pred-hdr">
+        <span class="pred-name">${d.name}</span>
+        <span class="tag tag-${sv==='critical'?'p1':sv==='high'?'p2':'p3'}">${sv.toUpperCase()}</span>
+      </div>
+      <div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#666;margin-bottom:3px">
+          <span>Probability</span><span style="font-weight:700">${p}%</span>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-bar" style="width:${p}%;background:${c}"></div>
+        </div>
+      </div>
+      <div class="pred-body">⏱ ETA: <b>${d.eta(vals)}</b> &nbsp;·&nbsp; ${d.advice}</div>
+      <div class="pred-btns">
+        <button class="pb send"    onclick="sendSOS('${d.id}','${d.name}',${p})">🚨 Send Alert SOS</button>
+        <button class="pb dismiss" onclick="this.closest('.pred-card').style.opacity='0.4'">Dismiss</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const worst = [...threats].sort((a,b) => b.prob(vals)-a.prob(vals))[0];
+  renderPrecautions(worst.steps);
+}
+
+function renderPrecautions(steps) {
+  document.getElementById('precList').innerHTML = steps.length
+    ? steps.map((s,i)=>`<li><span class="step-num">${i+1}</span><span>${s}</span></li>`).join('')
+    : '<li><span class="step-num" style="background:#1e8449">✓</span><span>No active precautions — situation normal</span></li>';
+}
+
+// ── SEND SOS ──────────────────────────────────────────────────────────────
+function sendSOS(id, name, prob) {
+  const msg = {
+    id: Date.now(), priority: prob > 75 ? 'P1' : 'P2',
+    type: name,
+    message: `⚠ AUTO-DETECTED: ${name} — ${prob}% probability. Sensor readings exceed safe thresholds.`,
+    time: new Date().toLocaleTimeString(), hops: 0,
+  };
+  try {
+    const all = JSON.parse(localStorage.getItem('sos_messages')||'[]');
+    all.unshift(msg);
+    localStorage.setItem('sos_messages', JSON.stringify(all.slice(0,50)));
+  } catch(e){}
+
+  contacts.forEach(c => c.notified = true);
+  localStorage.setItem('ew_contacts', JSON.stringify(contacts));
+  renderContacts();
+  addLog(name, prob, `SOS sent to ${contacts.length} contacts`);
+  toast(`🚨 ${name} alert sent to ${contacts.length} contacts + mesh!`, 'danger');
+}
+
+// ── AUTO-SOS MODAL ────────────────────────────────────────────────────────
+function triggerAutoSOS(threat) {
+  const delay = parseInt(document.getElementById('delay').value);
+  pendingThreat = threat;
+  document.getElementById('modalTxt').textContent =
+    `${threat.name} detected (${threat.prob(vals)}% probability). Auto-SOS broadcasts in:`;
+  document.getElementById('modalSub').textContent =
+    `Severity: ${threat.sev(vals).toUpperCase()} · ETA: ${threat.eta(vals)}`;
+  document.getElementById('sosModal').classList.add('show');
+
+  let left = delay;
+  document.getElementById('cNum').textContent = left;
+  document.getElementById('cRing').style.strokeDashoffset = 0;
+
+  clearInterval(cdownInterval);
+  cdownInterval = setInterval(() => {
+    left--;
+    document.getElementById('cNum').textContent = left;
+    document.getElementById('cRing').style.strokeDashoffset = 188 - (left/delay)*188;
+    if (left <= 0) {
+      clearInterval(cdownInterval);
+      document.getElementById('sosModal').classList.remove('show');
+      if (pendingThreat) sendSOS(pendingThreat.id, pendingThreat.name, pendingThreat.prob(vals));
+      pendingThreat = null;
+    }
+  }, 1000);
+}
+
+function confirmSOS() {
+  clearInterval(cdownInterval);
+  document.getElementById('sosModal').classList.remove('show');
+  if (pendingThreat) sendSOS(pendingThreat.id, pendingThreat.name, pendingThreat.prob(vals));
+  pendingThreat = null;
+}
+
+function cancelSOS() {
+  clearInterval(cdownInterval);
+  document.getElementById('sosModal').classList.remove('show');
+  pendingThreat = null;
+  toast('⚠ Auto-SOS cancelled — monitoring continues', '');
+  addLog('Auto-SOS', 0, 'Cancelled by user');
+}
+
+// ── CONTACTS ─────────────────────────────────────────────────────────────
+function renderContacts() {
+  document.getElementById('contactList').innerHTML = contacts.map(c => `
+    <div class="contact-item">
+      <div class="cavatar">${c.initials}</div>
+      <div><div class="cname">${c.name}</div><div class="crole">${c.role}</div></div>
+      <span class="cstatus ${c.notified?'on':'off'}">${c.notified?'✅ Notified':'⏳ Standby'}</span>
+    </div>`).join('');
+}
+
+function addContact() {
+  const name = prompt('Contact name:'); if (!name) return;
+  const role = prompt('Their role:') || 'Community Member';
+  contacts.push({ id:Date.now(), name, role,
+    initials: name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2), notified:false });
+  localStorage.setItem('ew_contacts', JSON.stringify(contacts));
+  renderContacts();
+  toast('✅ Contact added', 'success');
+}
+
+// ── LOG ───────────────────────────────────────────────────────────────────
+function addLog(name, prob, action) {
+  detLog.unshift({ name, prob, action, time: new Date().toLocaleTimeString() });
+  detLog = detLog.slice(0,10);
+  localStorage.setItem('ew_log', JSON.stringify(detLog));
+  const el = document.getElementById('detLog');
+  el.innerHTML = detLog.map(e => `
+    <li>
+      <b>${e.name}</b>${e.prob ? ` — ${e.prob}%` : ''}<br>
+      <span style="color:#888">${e.action}</span><br>
+      <span style="color:#aaa;font-size:10px">${e.time}</span>
+    </li>`).join('');
+}
+
+// ── MAIN SCAN ─────────────────────────────────────────────────────────────
+function runScan(spike) {
+  vals = readSensors(spike);
+  renderSensors();
+  const score = threatScore();
+  renderMeter(score);
+  renderPredictions();
+
+  const threshold = parseInt(document.getElementById('threshold').value);
+  const autoOn    = document.getElementById('autoOn').checked;
+  if (autoOn && score >= threshold && threats.length && !autoSosTimer) {
+    autoSosTimer = setTimeout(() => {
+      triggerAutoSOS(threats[0]);
+      autoSosTimer = null;
+    }, 1500);
+  }
+
+  if (threats.length) {
+    addLog(threats[0].name, threats[0].prob(vals), 'Detected by scan');
+  }
+}
+
+// ── COUNTDOWN ─────────────────────────────────────────────────────────────
+function startTick() {
+  scanTick = 30;
+  clearInterval(tickInterval);
+  tickInterval = setInterval(() => {
+    scanTick--;
+    const el = document.getElementById('nextScan');
+    if (el) el.textContent = scanTick + 's';
+    if (scanTick <= 0) { runScan(false); scanTick = 30; }
+  }, 1000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  renderContacts();
+  if (!detLog.length) {
+    document.getElementById('detLog').innerHTML = '<li style="color:#aaa">No events yet</li>';
+  } else {
+    addLog(detLog[0].name, detLog[0].prob, detLog[0].action);
+  }
+  renderPrecautions([]);
+  runScan(false);
+  startTick();
+});
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>

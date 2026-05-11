@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Updates — LifeLine Mesh</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top-bar"><span>Government of India &nbsp;|&nbsp; Ministry of Home Affairs</span><div><a href="#">हिन्दी</a></div></div>
+<div class="site-header">
+  <div class="header-logo">🌐</div>
+  <div class="header-text">
+    <div class="org-name">National Disaster Communication Initiative</div>
+    <h1>LifeLine Mesh</h1>
+    <div class="tagline">Community Updates &amp; Mesh Broadcast</div>
+  </div>
+</div>
+<nav class="main-nav">
+  <ul>
+    <li><a href="index.html"><span class="nav-home-icon">🏠</span>Home</a></li>
+    <li><a href="sos.html">🚨 Emergency SOS</a></li>
+    <li><a href="map.html">🗺 Disaster Map</a></li>
+    <li><a href="resources.html">📦 Resources</a></li>
+    <li><a href="updates.html" class="active">📢 Updates</a></li>
+    <li><a href="mesh_network.html">📡 Mesh Network</a></li>
+    <li><a href="rescue.html">🚁 Rescue System</a></li>
+    <li><a href="early_warning.html">⚠ Early Warning</a></li>
+    <li><a href="gamification.html">🏅 Profile</a></li>
+  </ul>
+</nav>
+<div class="alert-ticker">
+  <span class="ticker-label">📢 UPDATES</span>
+  <div class="ticker-scroll"><span>Share useful information: road conditions · rescue team locations · missing persons · safe zones · supply availability — all posts broadcast across the mesh network</span></div>
+</div>
+
+<div class="container" style="padding-top:20px">
+  <div class="section-title">📢 Community Mesh Updates</div>
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-header">✏ Post Community Update</div>
+        <div id="xp-widget" style="margin-bottom:14px">Loading...</div>
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" id="posterName" class="form-control" placeholder="Anonymous">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Update</label>
+          <textarea id="updateText" class="form-control" placeholder="Share useful information: road conditions, shelter locations, missing persons, safety tips..."></textarea>
+        </div>
+        <button class="btn btn-full" onclick="postUpdateWithName()" style="padding:12px">
+          📢 Broadcast to Mesh Network (+15 XP)
+        </button>
+      </div>
+
+      <div class="card mt-2">
+        <div class="card-header gold-header">💡 What to Post</div>
+        <ul class="precaution-list">
+          <li><span class="step-num">✓</span><span>Road and route conditions (clear or blocked)</span></li>
+          <li><span class="step-num">✓</span><span>Location of rescue teams or helicopter landing zones</span></li>
+          <li><span class="step-num">✓</span><span>Missing persons — name, age, last known location</span></li>
+          <li><span class="step-num">✓</span><span>Confirmed safe zones or active danger zones</span></li>
+          <li><span class="step-num">✓</span><span>Medical supply or food availability updates</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">📡 Live Community Feed — Mesh Network</div>
+      <div id="updatesFeed">
+        <p style="font-size:13px;color:#aaa;text-align:center;padding:20px">No updates yet — be the first to post!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer">LifeLine Mesh &nbsp;|&nbsp; Community Updates Module &nbsp;|&nbsp; Offline Disaster Network</div>
+<div id="toast" class="toast"></div>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
+<script src="script.js"></script>
+<script>
+function postUpdateWithName() {
+  const name = document.getElementById('posterName').value.trim() || 'Anonymous';
+  const p = GS.getProfile(); p.name = name; GS.saveProfile(p);
+  postUpdate();
+}
+</script>
+</body>
+</html>

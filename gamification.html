@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responder Profile — LifeLine Mesh</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top-bar"><span>Government of India &nbsp;|&nbsp; Ministry of Home Affairs</span><div><a href="#">हिन्दी</a></div></div>
+<div class="site-header">
+  <div class="header-logo">🌐</div>
+  <div class="header-text">
+    <div class="org-name">National Disaster Communication Initiative</div>
+    <h1>LifeLine Mesh</h1>
+    <div class="tagline">Responder Profile &amp; Achievements</div>
+  </div>
+</div>
+<nav class="main-nav">
+  <ul>
+    <li><a href="index.html"><span class="nav-home-icon">🏠</span>Home</a></li>
+    <li><a href="sos.html">🚨 Emergency SOS</a></li>
+    <li><a href="map.html">🗺 Disaster Map</a></li>
+    <li><a href="resources.html">📦 Resources</a></li>
+    <li><a href="updates.html">📢 Updates</a></li>
+    <li><a href="mesh_network.html">📡 Mesh Network</a></li>
+    <li><a href="rescue.html">🚁 Rescue System</a></li>
+    <li><a href="early_warning.html">⚠ Early Warning</a></li>
+    <li><a href="gamification.html" class="active">🏅 Profile</a></li>
+  </ul>
+</nav>
+<div class="alert-ticker">
+  <span class="ticker-label gold-label">🏅 XP</span>
+  <div class="ticker-scroll"><span>Earn XP by helping your community — Join Network (+30) · Send SOS (+20) · Photo SOS (+80) · Post Update (+15) · Add Resource (+60) · Report Map Issue (+45)</span></div>
+</div>
+
+<div class="container" style="padding-top:20px">
+  <div class="section-title">🏅 Responder Profile &amp; Achievements</div>
+  <div class="two-col">
+    <div>
+      <div class="card" style="text-align:center;padding:24px">
+        <div style="font-size:48px;margin-bottom:10px">👤</div>
+        <input type="text" id="profileName" class="form-control" placeholder="Enter your name" style="text-align:center;font-size:14px;font-weight:600;max-width:260px;margin:0 auto 12px">
+        <button class="btn btn-full" onclick="saveName()" style="padding:10px;max-width:260px;margin:0 auto;display:block">Save Name</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">⚡ XP &amp; Level Progress</div>
+        <div id="xp-widget">Loading...</div>
+        <hr class="divider">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center">
+          <div>
+            <div id="st-sos" style="font-size:24px;font-weight:700;color:var(--red)">0</div>
+            <div style="font-size:11px;color:#aaa">SOS Sent</div>
+          </div>
+          <div>
+            <div id="st-posts" style="font-size:24px;font-weight:700;color:var(--navy)">0</div>
+            <div style="font-size:11px;color:#aaa">Posts</div>
+          </div>
+          <div>
+            <div id="st-badges" style="font-size:24px;font-weight:700;color:var(--p4)">0</div>
+            <div style="font-size:11px;color:#aaa">Badges</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-2">
+        <div class="card-header gold-header">💡 How to Earn XP</div>
+        <ul class="precaution-list">
+          <li><span class="step-num">+</span><span>Join the mesh network — <b class="text-navy">30 XP</b></span></li>
+          <li><span class="step-num">+</span><span>Send an SOS broadcast — <b class="text-navy">20 XP</b></span></li>
+          <li><span class="step-num">+</span><span>Send a photo SOS — <b class="text-navy">80 XP bonus</b></span></li>
+          <li><span class="step-num">+</span><span>Post community update — <b class="text-navy">15 XP</b></span></li>
+          <li><span class="step-num">+</span><span>Add a resource to network — <b class="text-navy">60 XP</b></span></li>
+          <li><span class="step-num">+</span><span>Report map incident — <b class="text-navy">45 XP</b></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">🏅 Achievements &amp; Badges</div>
+        <div class="badge-grid" id="achievementsPanel">Loading...</div>
+      </div>
+      <div class="card">
+        <div class="card-header">🏆 Community Leaderboard</div>
+        <div id="leaderboard">Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer">LifeLine Mesh &nbsp;|&nbsp; Responder Profile Module &nbsp;|&nbsp; Offline Disaster Network</div>
+<div id="toast" class="toast"></div>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
+<script src="script.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const p = GS.getProfile();
+  document.getElementById('profileName').value = p.name || '';
+  document.getElementById('st-sos').textContent    = p.sosSent   || 0;
+  document.getElementById('st-posts').textContent  = p.postCount || 0;
+  document.getElementById('st-badges').textContent = (p.unlocked||[]).length;
+});
+function saveName() {
+  const name = document.getElementById('profileName').value.trim() || 'Anonymous';
+  const p = GS.getProfile(); p.name = name; GS.saveProfile(p);
+  renderLeaderboard();
+  showToast('✅ Name saved successfully', 'success');
+}
+</script>
+</body>
+</html>

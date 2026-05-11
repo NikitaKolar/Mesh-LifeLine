@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resources — LifeLine Mesh</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top-bar"><span>Government of India &nbsp;|&nbsp; Ministry of Home Affairs</span><div><a href="#">हिन्दी</a></div></div>
+<div class="site-header">
+  <div class="header-logo">🌐</div>
+  <div class="header-text">
+    <div class="org-name">National Disaster Communication Initiative</div>
+    <h1>LifeLine Mesh</h1>
+    <div class="tagline">Relief Resources Directory</div>
+  </div>
+</div>
+<nav class="main-nav">
+  <ul>
+    <li><a href="index.html"><span class="nav-home-icon">🏠</span>Home</a></li>
+    <li><a href="sos.html">🚨 Emergency SOS</a></li>
+    <li><a href="map.html">🗺 Disaster Map</a></li>
+    <li><a href="resources.html" class="active">📦 Resources</a></li>
+    <li><a href="updates.html">📢 Updates</a></li>
+    <li><a href="mesh_network.html">📡 Mesh Network</a></li>
+    <li><a href="rescue.html">🚁 Rescue System</a></li>
+    <li><a href="early_warning.html">⚠ Early Warning</a></li>
+    <li><a href="gamification.html">🏅 Profile</a></li>
+  </ul>
+</nav>
+<div class="alert-ticker">
+  <span class="ticker-label">📦 RESOURCES</span>
+  <div class="ticker-scroll"><span>💧 Water at Govt. School &nbsp;|&nbsp; 🍱 Food at City Stadium Gate 2 &nbsp;|&nbsp; 💊 Medical Aid at PHC (limited) &nbsp;|&nbsp; 🏠 Shelter at Town Hall</span></div>
+</div>
+
+<div class="container" style="padding-top:20px">
+  <div class="section-title">📦 Relief Resources</div>
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-header">➕ Add Resource to Network</div>
+        <div class="form-group">
+          <label class="form-label">Resource Name</label>
+          <input type="text" id="resName" class="form-control" placeholder="e.g. Water Distribution Point">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location / Address</label>
+          <input type="text" id="resLoc" class="form-control" placeholder="e.g. Near Bus Stand, Sector 3">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select id="resType" class="form-control">
+            <option>Water</option><option>Food</option>
+            <option>Medicine</option><option>Shelter</option>
+            <option>Rescue</option><option>Other</option>
+          </select>
+        </div>
+        <button class="btn btn-green btn-full" onclick="addResource()" style="padding:12px">📦 Add to Network (+60 XP)</button>
+      </div>
+
+      <div class="card mt-2">
+        <div class="card-header gold-header">🆘 General Survival Guidelines</div>
+        <ul class="precaution-list">
+          <li><span class="step-num">1</span><span>Conserve phone battery — use only for emergency communications</span></li>
+          <li><span class="step-num">2</span><span>Drink only clean or government-supplied bottled water</span></li>
+          <li><span class="step-num">3</span><span>Stay in groups — do not wander alone in disaster zones</span></li>
+          <li><span class="step-num">4</span><span>Keep identity documents in a waterproof bag or packet</span></li>
+          <li><span class="step-num">5</span><span>Follow all instructions from official rescue personnel</span></li>
+          <li><span class="step-num">6</span><span>Mark your location visibly for aerial search and rescue teams</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">📡 Available Resources — Mesh Network</div>
+      <div id="resourceFeed">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer">LifeLine Mesh &nbsp;|&nbsp; Resources Module &nbsp;|&nbsp; Offline Disaster Network</div>
+<div id="toast" class="toast"></div>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
+<script src="script.js"></script>
+</body>
+</html>

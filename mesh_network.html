@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesh Network — LifeLine Mesh</title>
+<link rel="stylesheet" href="style.css">
+<style>
+#meshCanvas{width:100%;height:320px;background:#001030;border-radius:0 0 4px 4px;display:block}
+.canvas-wrap{position:relative}
+.c-overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,10,40,0.88);border-radius:0 0 4px 4px;transition:opacity 0.3s}
+.c-overlay.gone{opacity:0;pointer-events:none}
+.device-card{background:white;border:1.5px solid #d0d7e2;border-radius:4px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.device-card.connected{border-color:#1e8449;background:#f8fff9}
+.device-card.connecting{border-color:#d4ac0d;background:#fefdf0}
+.d-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:#e8edf5}
+.d-icon.connected{background:#eafaf1}.d-icon.connecting{background:#fefde7}
+.pill{padding:3px 10px;border-radius:2px;font-size:11px;font-weight:700}
+.pill.connected{background:#eafaf1;color:#1e8449}.pill.connecting{background:#fefde7;color:#9a7d0a}
+.pbadge{display:inline-block;padding:1px 7px;border-radius:2px;font-size:10px;font-weight:700}
+.pbadge.ble{background:#e3f2fd;color:#1565c0}.pbadge.wifi{background:#e8f5e9;color:#2e7d32}.pbadge.lora{background:#fff3e0;color:#e65100}
+.sbars{display:flex;gap:2px;align-items:flex-end}
+.sbar{width:5px;border-radius:1px;background:#ddd}.sbar.on{background:#1e8449}.sbar.w{background:#d4ac0d}
+.hop-path{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px}
+.hnode{background:#003087;color:white;padding:3px 10px;border-radius:2px;font-size:11px;font-weight:600;font-family:monospace}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.mstat{background:white;border:1px solid #d0d7e2;border-radius:4px;padding:12px;text-align:center}
+.mstat .n{font-size:24px;font-weight:700;color:#003087}.mstat .l{font-size:11px;color:#888;margin-top:2px}
+.ring{width:72px;height:72px;border:3px solid rgba(0,150,255,0.3);border-radius:50%;animation:rp 1.5s ease-out infinite;position:relative;display:flex;align-items:center;justify-content:center}
+@keyframes rp{0%{transform:scale(0.8);opacity:1}100%{transform:scale(2.2);opacity:0}}
+.ring-in{position:absolute;width:72px;height:72px;background:rgba(0,100,255,0.15);border:2px solid #4488ff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}
+.scan-btn{margin-top:12px;padding:9px 22px;font-size:13px;background:#003087;color:white;border:none;border-radius:4px;cursor:pointer;font-weight:700;font-family:inherit}
+.scan-btn:hover{background:#001f5b}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span>Government of India &nbsp;|&nbsp; Ministry of Home Affairs</span>
+  <div><a href="#">हिन्दी</a></div>
+</div>
+
+<div class="site-header">
+  <div class="header-logo">🌐</div>
+  <div class="header-text">
+    <div class="org-name">National Disaster Communication Initiative &nbsp;|&nbsp; Ministry of Home Affairs</div>
+    <h1>LifeLine Mesh</h1>
+    <div class="tagline">Nearby Device Discovery &amp; Mesh Network</div>
+  </div>
+  <div class="header-right">
+    <span style="font-size:11px;color:#888">This Device</span><br>
+    <span id="myNodeId" style="font-size:12px;font-weight:700;color:#003087;font-family:monospace">NODE-??</span>
+  </div>
+</div>
+
+<nav class="main-nav">
+  <ul>
+    <li><a href="index.html"><span class="nav-home-icon">🏠</span>Home</a></li>
+    <li><a href="sos.html">🚨 Emergency SOS</a></li>
+    <li><a href="map.html">🗺 Disaster Map</a></li>
+    <li><a href="resources.html">📦 Resources</a></li>
+    <li><a href="updates.html">📢 Updates</a></li>
+    <li><a href="mesh_network.html" class="active">📡 Mesh Network</a></li>
+    <li><a href="rescue.html">🚁 Rescue System</a></li>
+    <li><a href="early_warning.html">⚠ Early Warning</a></li>
+    <li><a href="gamification.html">🏅 Profile</a></li>
+  </ul>
+</nav>
+
+<div class="alert-ticker">
+  <span class="ticker-label">📡 MESH</span>
+  <div class="ticker-scroll"><span>Click SCAN to discover nearby devices · BLE · WiFi-Direct · LoRa · No internet needed</span></div>
+</div>
+
+<div class="container" style="padding-top:20px">
+
+  <div class="mstats">
+    <div class="mstat"><div class="n" id="sConn">0</div><div class="l">Connected</div></div>
+    <div class="mstat"><div class="n" id="sRange">0m</div><div class="l">Max Range</div></div>
+    <div class="mstat"><div class="n" id="sMsgs">0</div><div class="l">Messages</div></div>
+    <div class="mstat"><div class="n" id="sHops">0</div><div class="l">Avg Hops</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:20px">
+
+    <div>
+      <div class="section-title">📡 Live Mesh Visualisation</div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="map-topbar" style="display:flex;justify-content:space-between;align-items:center;border-radius:4px 4px 0 0">
+          <span id="statusTxt">○ Not scanning</span>
+          <div style="display:flex;gap:6px">
+            <button type="button" id="btnScan" style="padding:4px 12px;font-size:11px;background:white;color:#003087;border:1.5px solid white;border-radius:3px;cursor:pointer;font-weight:700">🔍 Scan</button>
+            <button type="button" id="btnStop" style="display:none;padding:4px 12px;font-size:11px;background:transparent;color:#aaa;border:1.5px solid #555;border-radius:3px;cursor:pointer">■ Stop</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="meshCanvas"></canvas>
+          <div class="c-overlay" id="overlay">
+            <div style="position:relative;width:72px;height:72px">
+              <div class="ring"></div>
+              <div class="ring-in">📡</div>
+            </div>
+            <div style="color:white;font-size:14px;font-weight:600">Mesh Network</div>
+            <div style="color:#6080b0;font-size:12px">BLE · WiFi-Direct · LoRa</div>
+            <button type="button" class="scan-btn" id="btnOverlay">📡 Start Scanning</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:14px">📲 Nearby Devices (<span id="devCount">0</span>)</div>
+      <div id="devList"><p style="color:#aaa;font-size:13px;text-align:center;padding:20px">Press Scan to find nearby devices</p></div>
+
+      <div class="card" style="margin-top:4px">
+        <div class="card-header">🔁 Last Hop Trace</div>
+        <div id="hopTrace"><p style="font-size:12px;color:#aaa">No messages yet</p></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header">📤 Send Mesh Message</div>
+        <div style="margin-bottom:10px">
+          <div class="form-label">Message</div>
+          <textarea id="meshMsg" class="form-control" style="min-height:80px" placeholder="Hops across all connected nodes..."></textarea>
+        </div>
+        <div style="margin-bottom:12px">
+          <div class="form-label">Priority</div>
+          <select id="meshPri" class="form-control">
+            <option value="P1">🔴 P1 — Emergency</option>
+            <option value="P2">🟠 P2 — Urgent</option>
+            <option value="P3" selected>🟡 P3 — Normal</option>
+            <option value="P4">🟢 P4 — Info</option>
+          </select>
+        </div>
+        <button type="button" id="btnSend" style="width:100%;padding:11px;background:#003087;color:white;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit">📡 Broadcast to Mesh</button>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header gold-header">📶 Protocols</div>
+        <ul class="precaution-list">
+          <li><span class="step-num" style="background:#1565c0">BLE</span><span><b>Bluetooth Low Energy</b><br><span style="font-size:11px;color:#888">~100m · battery efficient</span></span></li>
+          <li><span class="step-num" style="background:#2e7d32">WiFi</span><span><b>WiFi-Direct P2P</b><br><span style="font-size:11px;color:#888">~200m · high bandwidth</span></span></li>
+          <li><span class="step-num" style="background:#e65100">LoRa</span><span><b>LoRa Radio</b><br><span style="font-size:11px;color:#888">~5km · ultra long range</span></span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">📋 Activity Log</div>
+        <div id="actLog" style="max-height:200px;overflow-y:auto;font-size:11px;font-family:monospace;color:#555">
+          <div style="color:#aaa">Waiting...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer">LifeLine Mesh · Mesh Network · Offline P2P</div>
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+
+<script>
+(function() {
+  // All mesh code in IIFE to avoid global conflicts
+
+  var NODE_ID = 'NODE-' + Math.random().toString(36).substr(2,4).toUpperCase();
+  var DEVS = [];
+  var relayed = 0;
+  var logs = [];
+  var cv, cx2, af;
+
+  var TEMPLATES = [
+    {name:'Ravi Kumar',   type:'Android',icon:'📱',proto:'BLE', dist:45,  sig:3},
+    {name:'Priya Sharma', type:'Android',icon:'📱',proto:'WiFi',dist:120, sig:2},
+    {name:'NDRF Node-7',  type:'Relay',  icon:'📡',proto:'LoRa',dist:800, sig:3},
+    {name:'Anita Devi',   type:'iPhone', icon:'📱',proto:'BLE', dist:60,  sig:3},
+    {name:'Dr. Mohan',    type:'Laptop', icon:'💻',proto:'WiFi',dist:180, sig:2},
+    {name:'Tower-3',      type:'Relay',  icon:'🗼',proto:'LoRa',dist:3200,sig:2},
+    {name:'Suresh P.',    type:'Android',icon:'📱',proto:'BLE', dist:95,  sig:2},
+    {name:'Control Rm',   type:'Server', icon:'🖥', proto:'WiFi',dist:250, sig:1},
+  ];
+
+  function toast(msg, type) {
+    if (typeof showToast === 'function') { showToast(msg, type||''); return; }
+    var el = document.getElementById('toast');
+    if (el) { el.textContent=msg; el.className='toast show '+(type||''); setTimeout(function(){el.className='toast';},3000); }
+  }
+
+  function log(txt) {
+    logs.unshift({t:new Date().toLocaleTimeString(), m:txt});
+    logs = logs.slice(0,20);
+    var el = document.getElementById('actLog');
+    if (!el) return;
+    el.innerHTML = logs.map(function(l){
+      return '<div style="padding:3px 0;border-bottom:1px solid #f5f5f5"><span style="color:#bbb">'+l.t+'</span> '+l.m+'</div>';
+    }).join('');
+  }
+
+  function scan() {
+    var bs = document.getElementById('btnScan');
+    var bt = document.getElementById('btnStop');
+    var ov = document.getElementById('overlay');
+    var st = document.getElementById('statusTxt');
+    if (bs) bs.style.display='none';
+    if (bt) bt.style.display='inline-block';
+    if (ov) ov.classList.add('gone');
+    if (st) st.textContent = '● Scanning...';
+    discover();
+  }
+
+  function stop() {
+    var bs = document.getElementById('btnScan');
+    var bt = document.getElementById('btnStop');
+    var st = document.getElementById('statusTxt');
+    if (bs) bs.style.display='inline-block';
+    if (bt) bt.style.display='none';
+    if (st) st.textContent = '○ Stopped';
+  }
+
+  function discover() {
+    DEVS = [];
+    var n = 4 + Math.floor(Math.random()*4);
+    var list = TEMPLATES.slice().sort(function(){return Math.random()-0.5;}).slice(0,n);
+    list.forEach(function(d,i){
+      setTimeout(function(){
+        var dev = {
+          name:d.name, type:d.type, icon:d.icon,
+          proto:d.proto, dist:d.dist, sig:d.sig,
+          id:'NODE-'+Math.random().toString(36).substr(2,4).toUpperCase(),
+          status:'connecting',
+          angle:(Math.PI*2/n)*i, x:0, y:0
+        };
+        DEVS.push(dev);
+        renderDevs();
+        log('Found: '+dev.name+' via '+dev.proto);
+        setTimeout(function(){
+          dev.status='connected';
+          renderDevs(); updateStats();
+          log('Connected: '+dev.name+' '+(dev.dist<1000?dev.dist+'m':(dev.dist/1000).toFixed(1)+'km'));
+        }, 700+Math.random()*600);
+      }, i*400);
+    });
+    setTimeout(initCV, 350);
+  }
+
+  function renderDevs() {
+    var el=document.getElementById('devList');
+    var ct=document.getElementById('devCount');
+    if(ct) ct.textContent=DEVS.length;
+    if(!el) return;
+    if(!DEVS.length){el.innerHTML='<p style="color:#aaa;font-size:13px;text-align:center;padding:20px">No devices</p>';return;}
+    el.innerHTML=DEVS.map(function(d){
+      var dist=d.dist<1000?d.dist+'m':(d.dist/1000).toFixed(1)+'km';
+      var bars=[1,2,3].map(function(b){
+        var c=b<=d.sig?(d.sig===1?'w':'on'):'';
+        return '<div class="sbar '+c+'" style="height:'+(b*5+4)+'px"></div>';
+      }).join('');
+      return '<div class="device-card '+d.status+'">'+
+        '<div class="d-icon '+d.status+'">'+d.icon+'</div>'+
+        '<div style="flex:1">'+
+          '<div style="font-size:13px;font-weight:600">'+d.name+' <span class="pbadge '+d.proto.toLowerCase()+'">'+d.proto+'</span></div>'+
+          '<div style="font-size:11px;color:#999;font-family:monospace">'+d.id+'</div>'+
+          '<div style="font-size:11px;color:#666">📍 '+dist+' · '+d.type+'</div>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:8px">'+
+          '<div class="sbars">'+bars+'</div>'+
+          '<span class="pill '+d.status+'">'+(d.status==='connected'?'● Connected':'⟳ Connecting')+'</span>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  function updateStats() {
+    var conn=DEVS.filter(function(d){return d.status==='connected';});
+    var mx=conn.length?Math.max.apply(null,conn.map(function(d){return d.dist;})):0;
+    var e1=document.getElementById('sConn'),e2=document.getElementById('sRange'),
+        e3=document.getElementById('sMsgs'),e4=document.getElementById('sHops');
+    if(e1) e1.textContent=conn.length;
+    if(e2) e2.textContent=mx>=1000?(mx/1000).toFixed(1)+'km':mx+'m';
+    if(e3) e3.textContent=relayed;
+    if(e4) e4.textContent=conn.length?Math.ceil(conn.length/2):0;
+  }
+
+  function initCV() {
+    cv=document.getElementById('meshCanvas');
+    if(!cv) return;
+    cv.width=cv.offsetWidth; cv.height=cv.offsetHeight;
+    cx2=cv.getContext('2d');
+    if(af) cancelAnimationFrame(af);
+    draw();
+  }
+
+  function draw() {
+    if(!cv||!cx2) return;
+    var W=cv.width,H=cv.height,MX=W/2,MY=H/2;
+    cx2.clearRect(0,0,W,H);
+    cx2.fillStyle='#001030'; cx2.fillRect(0,0,W,H);
+    cx2.fillStyle='rgba(255,255,255,0.04)';
+    for(var gx=0;gx<W;gx+=30) for(var gy=0;gy<H;gy+=30){cx2.beginPath();cx2.arc(gx,gy,1,0,Math.PI*2);cx2.fill();}
+    var conn=DEVS.filter(function(d){return d.status==='connected';});
+    var R=Math.min(MX,MY)*0.65, T=Date.now()*0.0003;
+    conn.forEach(function(d){d.x=MX+Math.cos(d.angle+T)*R*0.7;d.y=MY+Math.sin(d.angle+T)*R*0.7;});
+    conn.forEach(function(d,i){
+      conn.forEach(function(d2,j){
+        if(j<=i) return;
+        var dd=Math.hypot(d.x-d2.x,d.y-d2.y);
+        if(dd>R*1.5) return;
+        var a=Math.max(0,1-dd/(R*1.5));
+        cx2.beginPath();cx2.moveTo(d.x,d.y);cx2.lineTo(d2.x,d2.y);
+        cx2.strokeStyle='rgba(0,150,255,'+a*0.3+')';cx2.lineWidth=1;cx2.stroke();
+      });
+      cx2.beginPath();cx2.moveTo(MX,MY);cx2.lineTo(d.x,d.y);
+      cx2.strokeStyle='rgba(0,200,100,0.18)';cx2.lineWidth=1;cx2.stroke();
+      var col=d.proto==='LoRa'?'#ff8800':d.proto==='WiFi'?'#00cc66':'#4488ff';
+      cx2.beginPath();cx2.arc(d.x,d.y,7,0,Math.PI*2);cx2.fillStyle=col+'44';cx2.fill();
+      cx2.beginPath();cx2.arc(d.x,d.y,4,0,Math.PI*2);cx2.fillStyle=col;cx2.fill();
+      cx2.fillStyle='rgba(255,255,255,0.85)';cx2.font='10px sans-serif';cx2.textAlign='center';
+      cx2.fillText(d.name.split(' ')[0],d.x,d.y-12);
+    });
+    var P=18+Math.sin(Date.now()*0.003)*3;
+    cx2.beginPath();cx2.arc(MX,MY,P,0,Math.PI*2);cx2.fillStyle='rgba(0,150,255,0.08)';cx2.fill();
+    cx2.beginPath();cx2.arc(MX,MY,12,0,Math.PI*2);cx2.fillStyle='#003087';cx2.fill();
+    cx2.strokeStyle='rgba(100,180,255,0.6)';cx2.lineWidth=2;cx2.stroke();
+    cx2.fillStyle='white';cx2.font='bold 9px sans-serif';cx2.textAlign='center';cx2.textBaseline='middle';
+    cx2.fillText('YOU',MX,MY);cx2.textBaseline='alphabetic';
+    af=requestAnimationFrame(draw);
+  }
+
+  function send() {
+    var me=document.getElementById('meshMsg');
+    var msg=me?me.value.trim():'';
+    if(!msg){toast('Enter a message','danger');return;}
+    var conn=DEVS.filter(function(d){return d.status==='connected';});
+    if(!conn.length){toast('No devices — press Scan first','danger');return;}
+    var pri=document.getElementById('meshPri').value;
+    relayed+=conn.length; updateStats();
+    var hops=[NODE_ID].concat(conn.slice(0,3).map(function(d){return d.id;})).concat(['DEST']);
+    var hHTML=hops.map(function(n,i){return (i>0?'<span style="color:#aaa;font-size:14px">→</span>':'')+'<span class="hnode">'+n+'</span>';}).join('');
+    var ht=document.getElementById('hopTrace');
+    if(ht) ht.innerHTML='<div style="font-size:12px;color:#555;margin-bottom:8px">📨 "'+msg.slice(0,50)+(msg.length>50?'…':'')+'"</div><div class="hop-path">'+hHTML+'</div><div style="font-size:11px;color:#888;margin-top:6px">'+conn.length+' nodes · '+(hops.length-1)+' hops · '+pri+'</div>';
+    if(pri==='P1'||pri==='P2'){try{var a=JSON.parse(localStorage.getItem('sos_messages')||'[]');a.unshift({id:Date.now(),priority:pri,type:'Mesh',message:msg,time:new Date().toLocaleTimeString()});localStorage.setItem('sos_messages',JSON.stringify(a.slice(0,50)));}catch(e){}}
+    log('Sent ['+pri+']: "'+msg.slice(0,25)+'..." → '+conn.length+' nodes');
+    if(me) me.value='';
+    toast('📡 Sent to '+conn.length+' nodes','success');
+    if(typeof GS!=='undefined') try{GS.addXP(10,'Mesh Message');}catch(e){}
+  }
+
+  // Attach events AFTER DOM ready
+  document.addEventListener('DOMContentLoaded', function() {
+    var ni=document.getElementById('myNodeId'); if(ni) ni.textContent=NODE_ID;
+    document.getElementById('btnScan').addEventListener('click', scan);
+    document.getElementById('btnStop').addEventListener('click', stop);
+    document.getElementById('btnOverlay').addEventListener('click', scan);
+    document.getElementById('btnSend').addEventListener('click', send);
+    log('Node ready: '+NODE_ID);
+    log('Protocols: BLE · WiFi-Direct · LoRa');
+    initCV();
+  });
+
+  window.addEventListener('resize', function(){if(cx2) initCV();});
+
+})(); // end IIFE
+</script>
+
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
+</body>
+</html>

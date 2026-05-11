@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rescue System — LifeLine Mesh</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── VICTIM CARDS ── */
+.victim-card {
+  background: white; border: 1px solid #d0d7e2;
+  border-left: 5px solid #ddd; border-radius: 4px;
+  padding: 13px 15px; margin-bottom: 10px;
+  transition: all 0.2s;
+}
+.victim-card.critical { border-left-color: #c0392b; background: #fff8f8; }
+.victim-card.urgent   { border-left-color: #e67e22; background: #fffaf5; }
+.victim-card.stable   { border-left-color: #1e8449; background: #f8fff9; }
+.victim-card.rescued  { border-left-color: #aaa;    background: #fafafa; opacity:0.7; }
+
+.victim-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+.victim-name { font-size:14px; font-weight:700; }
+.victim-id   { font-size:11px; color:#999; font-family:monospace; }
+.victim-body { font-size:13px; color:#444; margin-bottom:8px; }
+.victim-meta { display:flex; gap:12px; flex-wrap:wrap; font-size:11px; color:#888; margin-bottom:8px; }
+.victim-meta span { display:flex; align-items:center; gap:4px; }
+.victim-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+.v-btn {
+  padding: 5px 12px; border-radius: 3px; font-size:11px;
+  font-weight:600; cursor:pointer; border:none;
+  font-family:'Noto Sans',sans-serif; transition:all 0.15s;
+}
+.v-btn.dispatch  { background:#003087; color:white; }
+.v-btn.dispatch:hover { background:#001f5b; }
+.v-btn.notify    { background:#e67e22; color:white; }
+.v-btn.notify:hover { background:#ca6f1e; }
+.v-btn.rescued-btn { background:#1e8449; color:white; }
+.v-btn.rescued-btn:hover { background:#196f3d; }
+
+/* ── RESCUE TEAM CARDS ── */
+.team-card {
+  background: white; border: 1px solid #d0d7e2;
+  border-radius: 4px; padding: 12px; margin-bottom: 8px;
+  display:flex; align-items:center; gap:12px;
+  transition: all 0.15s;
+}
+.team-card:hover { border-color:#003087; }
+.team-avatar {
+  width:42px; height:42px; border-radius:50%;
+  background:#003087; color:white;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; flex-shrink:0;
+}
+.team-name   { font-size:13px; font-weight:600; }
+.team-role   { font-size:11px; color:#888; }
+.team-status { font-size:11px; font-weight:700; padding:2px 8px; border-radius:2px; }
+.team-status.available  { background:#eafaf1; color:#1e8449; }
+.team-status.deployed   { background:#fff3e0; color:#e67e22; }
+.team-status.responding { background:#fdf0ef; color:#c0392b; }
+
+/* ── NOTIFICATION PANEL ── */
+.notif-item {
+  display:flex; gap:10px; padding:10px 0;
+  border-bottom:1px solid #f0f4f8; font-size:12px;
+}
+.notif-item:last-child { border-bottom:none; }
+.notif-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:3px; }
+.notif-time { font-size:10px; color:#aaa; font-family:monospace; white-space:nowrap; }
+
+/* ── MAP MINI ── */
+.mini-map {
+  background: #e8edf5; border-radius:4px;
+  height:180px; display:flex; align-items:center; justify-content:center;
+  color:#888; font-size:13px; position:relative; overflow:hidden;
+}
+.map-pin {
+  position:absolute; font-size:20px;
+  animation: pinDrop 0.5s ease;
+}
+@keyframes pinDrop { from{transform:translateY(-20px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+/* ── BROADCAST MODAL ── */
+.notif-overlay {
+  position:fixed; inset:0; background:rgba(0,0,80,0.5);
+  z-index:9998; display:none; align-items:center; justify-content:center;
+}
+.notif-overlay.show { display:flex; }
+.notif-box {
+  background:white; border-radius:6px; padding:26px;
+  max-width:420px; width:90%; border-top:5px solid #003087;
+  box-shadow:0 8px 32px rgba(0,0,80,0.2);
+  animation:modal-in 0.3s ease;
+}
+@keyframes modal-in { from{transform:scale(0.92);opacity:0} to{transform:scale(1);opacity:1} }
+
+/* ── BROADCAST SENT ANIMATION ── */
+.broadcast-ripple {
+  display:inline-block; animation:ripple-out 0.8s ease;
+}
+@keyframes ripple-out {
+  0%  { transform:scale(1); opacity:1; }
+  100%{ transform:scale(1.5); opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span>Government of India &nbsp;|&nbsp; Ministry of Home Affairs</span>
+  <div><a href="#">हिन्दी</a></div>
+</div>
+
+<div class="site-header">
+  <div class="header-logo">🌐</div>
+  <div class="header-text">
+    <div class="org-name">National Disaster Communication Initiative &nbsp;|&nbsp; Ministry of Home Affairs</div>
+    <h1>LifeLine Mesh</h1>
+    <div class="tagline">Rescue Coordination &amp; User Notification System</div>
+  </div>
+  <div class="header-right">
+    <span id="rescueStat" style="font-size:11px;color:#888">Rescue Operations</span><br>
+    <span id="rescueCount" style="font-size:18px;font-weight:700;color:#c0392b">0</span>
+    <span style="font-size:11px;color:#888"> active</span>
+  </div>
+</div>
+
+<nav class="main-nav">
+  <ul>
+    <li><a href="index.html"><span class="nav-home-icon">🏠</span>Home</a></li>
+    <li><a href="sos.html">🚨 Emergency SOS</a></li>
+    <li><a href="map.html">🗺 Disaster Map</a></li>
+    <li><a href="resources.html">📦 Resources</a></li>
+    <li><a href="updates.html">📢 Updates</a></li>
+    <li><a href="mesh_network.html">📡 Mesh Network</a></li>
+    <li><a href="rescue.html" class="active">🚁 Rescue System</a></li>
+    <li><a href="early_warning.html">⚠ Early Warning</a></li>
+    <li><a href="gamification.html">🏅 Profile</a></li>
+  </ul>
+</nav>
+
+<div class="alert-ticker">
+  <span class="ticker-label">🚁 RESCUE</span>
+  <div class="ticker-scroll"><span id="rescueTicker">3 victims awaiting rescue · 2 teams deployed · All users within 5km notified via mesh broadcast · Tap Dispatch to assign rescue team</span></div>
+</div>
+
+<div class="container" style="padding-top:20px">
+
+  <!-- Stats -->
+  <div class="stats-row" style="grid-template-columns:repeat(5,1fr)">
+    <div class="stat-box"><div class="num" style="color:#c0392b" id="rc-critical">0</div><div class="lbl">Critical</div></div>
+    <div class="stat-box"><div class="num" style="color:#e67e22" id="rc-urgent">0</div><div class="lbl">Urgent</div></div>
+    <div class="stat-box"><div class="num" style="color:#1e8449" id="rc-rescued">0</div><div class="lbl">Rescued</div></div>
+    <div class="stat-box"><div class="num" style="color:#003087" id="rc-teams">0</div><div class="lbl">Teams Active</div></div>
+    <div class="stat-box"><div class="num" style="color:#003087" id="rc-notified">0</div><div class="lbl">Users Notified</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 300px;gap:20px">
+
+    <!-- COL 1: Victims -->
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="section-title" style="margin-bottom:0;border:none">🆘 Victims Needing Rescue</div>
+        <button class="btn btn-red" onclick="addVictimFromSOS()" style="padding:6px 14px;font-size:12px">+ From SOS</button>
+      </div>
+      <div id="victimList">
+        <p style="font-size:13px;color:#aaa;text-align:center;padding:20px">Loading victims from SOS feed...</p>
+      </div>
+    </div>
+
+    <!-- COL 2: Rescue teams + notifications -->
+    <div>
+      <div class="section-title">🚁 Rescue Teams</div>
+      <div id="teamList"></div>
+
+      <div class="section-title" style="margin-top:12px">📣 Broadcast Zone Alert</div>
+      <div class="card">
+        <div class="card-header gold-header">📢 Notify All Nearby Users</div>
+        <p style="font-size:12px;color:#666;margin-bottom:12px;line-height:1.5">
+          Send an emergency broadcast to all devices within mesh range. Users will receive an alert even if the app is closed.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Alert Message</label>
+          <textarea id="broadcastMsg" class="form-control" style="min-height:70px" placeholder="e.g. DANGER: Flood waters rising — evacuate north immediately"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Zone Radius</label>
+          <select id="broadcastRadius" class="form-control">
+            <option>500m — immediate area</option>
+            <option selected>2km — neighbourhood</option>
+            <option>5km — district</option>
+            <option>10km — full region</option>
+          </select>
+        </div>
+        <button class="btn btn-red btn-full" onclick="broadcastAlert()" style="padding:11px">
+          📣 Broadcast to All Users in Zone
+        </button>
+      </div>
+    </div>
+
+    <!-- COL 3: Activity + mini map -->
+    <div>
+      <div class="section-title">🗺 Rescue Location Map</div>
+      <div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">
+        <div class="mini-map" id="miniMap">
+          <span style="z-index:1;color:#aaa;font-size:12px">Loading locations...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">📋 Notification Log</div>
+        <div id="notifLog" style="max-height:260px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION MODAL -->
+<div class="notif-overlay" id="notifModal">
+  <div class="notif-box">
+    <div style="font-size:18px;font-weight:700;color:#003087;margin-bottom:6px" id="notifTitle">Dispatch Rescue Team</div>
+    <div style="font-size:13px;color:#555;margin-bottom:16px;line-height:1.6" id="notifBody"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-full" onclick="confirmDispatch()" style="padding:11px">✅ Confirm Dispatch</button>
+      <button class="btn btn-outline btn-full" onclick="closeModal()" style="padding:11px">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
+<script src="script.js"></script>
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const RESCUE_TEAMS = [
+  { id:'T1', name:'NDRF Alpha', icon:'🚁', role:'National Rescue Force',   status:'available',  members:8 },
+  { id:'T2', name:'SDRF Bravo', icon:'🚒', role:'State Disaster Response', status:'deployed',   members:6 },
+  { id:'T3', name:'Civil Team', icon:'🚑', role:'Medical First Response',  status:'available',  members:4 },
+  { id:'T4', name:'Army Unit',  icon:'🪖', role:'Military Assistance',     status:'responding', members:12 },
+];
+
+const SEED_VICTIMS = [
+  { id:'V001', name:'Ramesh Gupta',  age:62, condition:'critical', location:'B-12, Sector 4', lat:12.976, lng:77.598, type:'Medical Emergency',   msg:'Diabetic — needs insulin urgently. Cannot walk.',         team:null, status:'waiting' },
+  { id:'V002', name:'Anita & Child', age:35, condition:'urgent',   location:'Near Riverside', lat:12.970, lng:77.590, type:'Person Trapped',      msg:'Trapped on 2nd floor. Water rising. Have infant.',       team:null, status:'waiting' },
+  { id:'V003', name:'3 Labourers',   age:28, condition:'urgent',   location:'NH-44 Bridge',   lat:12.966, lng:77.601, type:'Need Rescue',         msg:'Stranded after bridge collapse. No food for 12 hours.',  team:null, status:'waiting' },
+  { id:'V004', name:'Elderly Group', age:70, condition:'stable',   location:'Market Shelter', lat:12.964, lng:77.595, type:'Need Food/Water',     msg:'10 elderly people. Have shelter but no water or food.',  team:null, status:'waiting' },
+];
+
+let victims = [...SEED_VICTIMS];
+let notifLog = [];
+let pendingDispatch = null;
+let totalNotified = 0;
+
+// ── RENDER VICTIMS ────────────────────────────────────────────────────────
+function renderVictims() {
+  const el = document.getElementById('victimList');
+  const active = victims.filter(v=>v.status!=='rescued');
+  document.getElementById('rescueCount').textContent = active.length;
+  document.getElementById('rc-critical').textContent = victims.filter(v=>v.condition==='critical'&&v.status!=='rescued').length;
+  document.getElementById('rc-urgent').textContent   = victims.filter(v=>v.condition==='urgent'  &&v.status!=='rescued').length;
+  document.getElementById('rc-rescued').textContent  = victims.filter(v=>v.status==='rescued').length;
+
+  el.innerHTML = victims.map(v => `
+    <div class="victim-card ${v.status==='rescued'?'rescued':v.condition}" id="vc-${v.id}">
+      <div class="victim-top">
+        <div>
+          <div class="victim-name">${v.name}</div>
+          <div class="victim-id">${v.id} &nbsp;·&nbsp; ${v.type}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="tag tag-${v.condition==='critical'?'p1':v.condition==='urgent'?'p2':'p4'}">${v.condition.toUpperCase()}</span>
+          ${v.status==='rescued'?'<span class="tag tag-p4">✅ RESCUED</span>':''}
+        </div>
+      </div>
+      <div class="victim-body">📍 ${v.location} &nbsp;·&nbsp; ${v.msg}</div>
+      <div class="victim-meta">
+        <span>👤 Age ~${v.age}</span>
+        <span>🚁 Team: ${v.team||'—Unassigned—'}</span>
+        <span>📡 GPS: ${v.lat.toFixed(3)}, ${v.lng.toFixed(3)}</span>
+      </div>
+      ${v.status!=='rescued'?`
+      <div class="victim-actions">
+        <button class="v-btn dispatch" onclick="openDispatch('${v.id}')">🚁 Dispatch Team</button>
+        <button class="v-btn notify"   onclick="notifyNearby('${v.id}')">📣 Notify Nearby Users</button>
+        <button class="v-btn rescued-btn" onclick="markRescued('${v.id}')">✅ Mark Rescued</button>
+      </div>`:'<div style="font-size:12px;color:#1e8449;font-weight:600">✅ Successfully rescued</div>'}
+    </div>
+  `).join('');
+
+  renderMiniMap();
+}
+
+// ── RENDER TEAMS ─────────────────────────────────────────────────────────
+function renderTeams() {
+  const el = document.getElementById('teamList');
+  const active = RESCUE_TEAMS.filter(t=>t.status!=='available').length;
+  document.getElementById('rc-teams').textContent = active;
+  el.innerHTML = RESCUE_TEAMS.map(t=>`
+    <div class="team-card">
+      <div class="team-avatar">${t.icon}</div>
+      <div style="flex:1">
+        <div class="team-name">${t.name}</div>
+        <div class="team-role">${t.role} · ${t.members} members</div>
+      </div>
+      <span class="team-status ${t.status}">${t.status==='available'?'● Available':t.status==='deployed'?'⟳ Deployed':'🚨 Responding'}</span>
+    </div>
+  `).join('');
+}
+
+// ── DISPATCH ──────────────────────────────────────────────────────────────
+function openDispatch(vid) {
+  const v = victims.find(x=>x.id===vid);
+  const available = RESCUE_TEAMS.filter(t=>t.status==='available');
+  if (!available.length) { showToast('No available teams — all deployed', 'danger'); return; }
+
+  pendingDispatch = { vid, team: available[0] };
+  document.getElementById('notifTitle').textContent = '🚁 Dispatch Rescue Team';
+  document.getElementById('notifBody').innerHTML = `
+    <b>${available[0].name}</b> (${available[0].members} members) will be dispatched to:<br><br>
+    <b>Victim:</b> ${v.name}<br>
+    <b>Location:</b> ${v.location}<br>
+    <b>Condition:</b> ${v.condition.toUpperCase()}<br>
+    <b>Situation:</b> ${v.msg}<br><br>
+    All users in 2km radius will also be notified via mesh broadcast.
+  `;
+  document.getElementById('notifModal').classList.add('show');
+}
+
+function confirmDispatch() {
+  if (!pendingDispatch) return;
+  const v = victims.find(x=>x.id===pendingDispatch.vid);
+  v.team = pendingDispatch.team.name;
+  const t = RESCUE_TEAMS.find(x=>x.id===pendingDispatch.team.id);
+  t.status = 'responding';
+
+  addLog(`🚁 ${t.name} dispatched to ${v.name} at ${v.location}`, '#003087');
+  notifyNearby(pendingDispatch.vid, true);
+  closeModal();
+  renderVictims(); renderTeams();
+  showToast(`✅ ${t.name} dispatched — users in area notified`, 'success');
+  GS.addXP(50, 'Rescue Team Dispatched');
+}
+
+function closeModal() {
+  document.getElementById('notifModal').classList.remove('show');
+  pendingDispatch = null;
+}
+
+// ── NOTIFY NEARBY ─────────────────────────────────────────────────────────
+function notifyNearby(vid, silent) {
+  const v = victims.find(x=>x.id===vid);
+  const count = 15 + Math.floor(Math.random()*25);
+  totalNotified += count;
+  document.getElementById('rc-notified').textContent = totalNotified;
+  addLog(`📣 ${count} users notified near ${v.location}`, '#e67e22');
+  if (!silent) showToast(`📣 ${count} nearby users notified via mesh`, 'success');
+}
+
+// ── MARK RESCUED ──────────────────────────────────────────────────────────
+function markRescued(vid) {
+  const v = victims.find(x=>x.id===vid);
+  v.status = 'rescued';
+  addLog(`✅ ${v.name} successfully rescued from ${v.location}`, '#1e8449');
+  renderVictims();
+  showToast(`✅ ${v.name} marked as rescued`, 'success');
+  GS.addXP(100, 'Person Rescued');
+}
+
+// ── BROADCAST ALERT ───────────────────────────────────────────────────────
+function broadcastAlert() {
+  const msg = document.getElementById('broadcastMsg').value.trim();
+  if (!msg) { showToast('Enter a broadcast message', 'danger'); return; }
+  const radius = document.getElementById('broadcastRadius').value.split(' ')[0];
+  const count = parseInt(radius) * 8 + Math.floor(Math.random()*20);
+  totalNotified += count;
+  document.getElementById('rc-notified').textContent = totalNotified;
+  addLog(`📢 Zone broadcast: "${msg.slice(0,40)}…" → ${count} users in ${radius}`, '#c0392b');
+  document.getElementById('broadcastMsg').value = '';
+  showToast(`📢 Broadcast sent to ~${count} users within ${radius}`, 'success');
+  GS.addXP(25, 'Zone Broadcast Sent');
+}
+
+// ── ADD FROM SOS ──────────────────────────────────────────────────────────
+function addVictimFromSOS() {
+  const sos = DB.get('sos_messages', []);
+  if (!sos.length) { showToast('No SOS messages found — send one first', 'danger'); return; }
+  const latest = sos[0];
+  const newV = {
+    id: 'V' + String(victims.length+1).padStart(3,'0'),
+    name: 'SOS Sender', age: '?',
+    condition: latest.priority === 'P1' ? 'critical' : latest.priority === 'P2' ? 'urgent' : 'stable',
+    location: 'GPS: ' + (latest.lat ? `${latest.lat?.toFixed(3)}, ${latest.lng?.toFixed(3)}` : 'Unknown'),
+    lat: latest.lat || 12.971, lng: latest.lng || 77.595,
+    type: latest.type, msg: latest.message,
+    team: null, status: 'waiting',
+  };
+  victims.unshift(newV);
+  renderVictims();
+  addLog(`📥 New victim added from SOS: ${latest.type}`, '#c0392b');
+  showToast('✅ Victim added from latest SOS', 'success');
+}
+
+// ── MINI MAP ──────────────────────────────────────────────────────────────
+function renderMiniMap() {
+  const el = document.getElementById('miniMap');
+  const active = victims.filter(v=>v.status!=='rescued');
+  const pinColors = { critical:'🔴', urgent:'🟠', stable:'🟢' };
+  const positions = [
+    {top:'25%',left:'40%'},{top:'45%',left:'60%'},
+    {top:'60%',left:'30%'},{top:'30%',left:'70%'},
+  ];
+  el.innerHTML = `
+    <div style="position:absolute;inset:0;background:linear-gradient(135deg,#c8d8c0 0%,#d0e0d0 40%,#b8d0c8 70%,#a0b8c0 100%);border-radius:4px"></div>
+    <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 29px,rgba(0,0,0,0.04) 29px,rgba(0,0,0,0.04) 30px),repeating-linear-gradient(90deg,transparent,transparent 29px,rgba(0,0,0,0.04) 29px,rgba(0,0,0,0.04) 30px)"></div>
+    ${active.slice(0,4).map((v,i)=>`
+      <div class="map-pin" style="top:${positions[i].top};left:${positions[i].left}">
+        <div style="position:relative">
+          ${pinColors[v.condition]||'📍'}
+          <div style="position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:white;border:1px solid #ddd;border-radius:3px;padding:2px 6px;font-size:9px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.15)">${v.name}</div>
+        </div>
+      </div>
+    `).join('')}
+    <div style="position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,0.9);border-radius:3px;padding:4px 8px;font-size:10px;color:#333">
+      ${active.length} active · ${victims.filter(v=>v.status==='rescued').length} rescued
+    </div>
+  `;
+}
+
+// ── NOT

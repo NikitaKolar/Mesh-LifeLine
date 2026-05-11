@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency SOS — LifeLine Mesh</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* PRIORITY TICKETS */
+.p-tickets { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.p-ticket {
+  padding:13px 11px; border:2.5px solid #ddd; border-radius:6px;
+  cursor:pointer; background:white; display:flex; align-items:center;
+  gap:10px; transition:all 0.15s; user-select:none;
+}
+.p-ticket:hover { border-color:#999; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+.p-circle {
+  width:22px; height:22px; border-radius:50%; border:2.5px solid #ccc;
+  background:white; display:flex; align-items:center; justify-content:center;
+  font-size:13px; flex-shrink:0; transition:all 0.15s;
+}
+.p-text { font-size:13px; font-weight:600; }
+.p-sub  { font-size:10px; color:#aaa; margin-top:2px; }
+
+/* QUICK SOS */
+.qgrid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
+.qbtn {
+  padding:11px 6px; border:2px solid #e0e6f0; border-radius:6px;
+  background:white; cursor:pointer; text-align:center;
+  font-family:inherit; font-size:11px; font-weight:600; color:#333;
+  transition:all 0.15s;
+}
+.qbtn:hover  { border-color:#003087; background:#f0f4ff; color:#003087; }
+.qbtn.active { border-color:#c0392b; background:#fff0ef; color:#c0392b; }
+.qbtn .qi { font-size:20px; display:block; margin-bottom:3px; }
+
+/* RATE BAR */
+.rate-box {
+  background:#f0f4f8; border:1px solid #d0d7e2; border-radius:6px;
+  padding:10px 14px; margin-bottom:12px;
+  display:flex; align-items:center; gap:10px;
+}
+.rdot {
+  width:16px; height:16px; border-radius:50%;
+  background:#c0392b; transition:all 0.3s;
+}
+.rdot.gone { background:#e0e0e0; }
+.rate-text { flex:1; font-size:12px; color:#555; }
+.rate-text b { color:#003087; }
+.cd-badge {
+  background:#fff3e0; color:#e67e22; border:1px solid #f5cba7;
+  padding:3px 10px; border-radius:3px; font-size:11px; font-weight:700;
+  display:none;
+}
+
+/* DEVICE BADGE */
+.dev-badge {
+  background:#e3f2fd; border:1px solid #90caf9; border-radius:4px;
+  padding:7px 12px; font-size:11px; color:#1565c0; font-family:monospace;
+  margin-bottom:12px; display:flex; align-items:center; gap:8px;
+}
+
+/* SCAM ALERT */
+.scam-box {
+  background:#fdf0ef; border:2px solid #c0392b; border-radius:6px;
+  padding:12px 14px; margin-bottom:12px; display:none;
+  animation:shake 0.4s;
+}
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+/* AUTHORITY */
+.auth-banner {
+  background:linear-gradient(135deg,#003087,#1565c0); color:white;
+  border-radius:6px; padding:11px 14px; margin-bottom:12px; display:none;
+}
+
+/* SUCCESS */
+.success-box { display:none; text-align:center; padding:28px 16px; }
+
+/* SEND BUTTON */
+#sendBtn {
+  width:100%; padding:15px; font-size:15px; font-weight:700;
+  background:#c0392b; color:white; border:none; border-radius:4px;
+  cursor:pointer; font-family:inherit; transition:all 0.15s;
+}
+#sendBtn:hover   { background:#a93226; }
+#sendBtn:disabled { background:#bbb; cursor:not-allowed; }
+
+/* SOS FEED */
+.sc { background:white; border:1px solid #e5e5e5; border-left:4px solid #ccc; border-radius:4px; padding:11px 13px; margin-bottom:8px; }
+.sc.p1{border-left-color:#c0392b}.sc.p2{border-left-color:#e67e22}
+.sc.p3{border-left-color:#d4ac0d}.sc.p4{border-left-color:#1e8449}
+
+/* CONFIRM */
+.cfm-card { background:white; border:1px solid #e0e6f0; border-radius:4px; padding:11px 13px; margin-bottom:8px; }
+.cfm-bar  { height:6px; background:#e8edf5; border-radius:3px; margin:6px 0; overflow:hidden; }
+.cfm-fill { height:100%; background:#1e8449; border-radius:3px; transition:width 0.4s; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span>Government of India &nbsp;|&nbsp; Ministry of Home Affairs</span>
+  <div><a href="#">हिन्दी</a></div>
+</div>
+
+<div class="site-header">
+  <div class="header-logo">🌐</div>
+  <div class="header-text">
+    <div class="org-name">National Disaster Communication Initiative &nbsp;|&nbsp; Ministry of Home Affairs</div>
+    <h1>LifeLine Mesh</h1>
+    <div class="tagline">Emergency SOS Broadcast</div>
+  </div>
+</div>
+
+<nav class="main-nav">
+  <ul>
+    <li><a href="index.html"><span class="nav-home-icon">🏠</span>Home</a></li>
+    <li><a href="sos.html" class="active">🚨 Emergency SOS</a></li>
+    <li><a href="map.html">🗺 Disaster Map</a></li>
+    <li><a href="resources.html">📦 Resources</a></li>
+    <li><a href="updates.html">📢 Updates</a></li>
+    <li><a href="mesh_network.html">📡 Mesh Network</a></li>
+    <li><a href="rescue.html">🚁 Rescue System</a></li>
+    <li><a href="early_warning.html">⚠ Early Warning</a></li>
+    <li><a href="gamification.html">🏅 Profile</a></li>
+  </ul>
+</nav>
+
+<div class="alert-ticker">
+  <span class="ticker-label">⚠ SOS</span>
+  <div class="ticker-scroll">
+    <span>🔴 Max 3 SOS per device per hour · 30s cooldown between messages · Scam detection active · GPS auto-tagged · No internet required</span>
+  </div>
+</div>
+
+<div class="container" style="padding-top:20px">
+  <div class="section-title">🚨 Emergency SOS Broadcast</div>
+  <div class="two-col">
+
+    <!-- LEFT -->
+    <div>
+
+      <!-- Device ID -->
+      <div class="dev-badge">
+        <span>🔐</span>
+        <span>Device: <b id="devId">...</b></span>
+        <span style="margin-left:auto;color:#888;font-size:10px">Unique Verified Node</span>
+      </div>
+
+      <!-- Rate limit bar -->
+      <div class="rate-box">
+        <div style="display:flex;gap:5px" id="rDots"></div>
+        <div class="rate-text"><b id="rLeft">3</b> SOS remaining this hour</div>
+        <span class="cd-badge" id="cdBadge">⏳ <span id="cdSec">30</span>s</span>
+      </div>
+
+      <!-- Authority banner -->
+      <div class="auth-banner" id="authBanner">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:22px">🪖</span>
+          <div>
+            <div style="font-weight:700">Authority Mode Active</div>
+            <div style="font-size:11px;color:#90caf9" id="authRole">—</div>
+          </div>
+          <span style="margin-left:auto;background:rgba(255,255,255,0.2);padding:2px 10px;border-radius:3px;font-size:11px">UNLIMITED</span>
+        </div>
+      </div>
+
+      <!-- Scam alert -->
+      <div class="scam-box" id="scamBox">
+        <div style="font-size:14px;font-weight:700;color:#c0392b">🚫 Suspicious Message Blocked</div>
+        <div style="font-size:12px;color:#666;margin-top:4px" id="scamMsg">Contains banned keyword.</div>
+      </div>
+
+      <!-- FORM -->
+      <div class="card" id="formCard">
+        <div class="card-header red-header">🚨 Compose SOS Broadcast</div>
+
+        <!-- STEP 1: Quick SOS -->
+        <div style="margin-bottom:14px">
+          <div class="form-label" style="margin-bottom:8px">STEP 1 — SELECT EMERGENCY TYPE</div>
+          <div class="qgrid">
+            <button type="button" class="qbtn" data-type="SOS Emergency" data-p="P1" onclick="pickQuick(this)">
+              <span class="qi">🆘</span>SOS
+            </button>
+            <button type="button" class="qbtn" data-type="Medical Help" data-p="P2" onclick="pickQuick(this)">
+              <span class="qi">🏥</span>Medical
+            </button>
+            <button type="button" class="qbtn" data-type="Need Food/Water" data-p="P4" onclick="pickQuick(this)">
+              <span class="qi">💧</span>Food/Water
+            </button>
+            <button type="button" class="qbtn" data-type="Person Trapped" data-p="P1" onclick="pickQuick(this)">
+              <span class="qi">🏚</span>Trapped
+            </button>
+            <button type="button" class="qbtn" data-type="Fire Hazard" data-p="P2" onclick="pickQuick(this)">
+              <span class="qi">🔥</span>Fire
+            </button>
+            <button type="button" class="qbtn" data-type="Need Rescue" data-p="P1" onclick="pickQuick(this)">
+              <span class="qi">🚁</span>Rescue
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Priority -->
+        <div style="margin-bottom:14px">
+          <div class="form-label" style="margin-bottom:8px">STEP 2 — CONFIRM PRIORITY</div>
+          <div class="p-tickets">
+            <div class="p-ticket" id="tP1" onclick="pickP('P1')">
+              <div class="p-circle" id="cP1">✓</div>
+              <div><div class="p-text" style="color:#c0392b">🔴 P1 — Life Threat</div><div class="p-sub">Immediate danger</div></div>
+            </div>
+            <div class="p-ticket" id="tP2" onclick="pickP('P2')">
+              <div class="p-circle" id="cP2"></div>
+              <div><div class="p-text" style="color:#e67e22">🟠 P2 — Medical</div><div class="p-sub">Injury or illness</div></div>
+            </div>
+            <div class="p-ticket" id="tP3" onclick="pickP('P3')">
+              <div class="p-circle" id="cP3"></div>
+              <div><div class="p-text" style="color:#9a7d0a">🟡 P3 — Hazard</div><div class="p-sub">Road or danger zone</div></div>
+            </div>
+            <div class="p-ticket" id="tP4" onclick="pickP('P4')">
+              <div class="p-circle" id="cP4"></div>
+              <div><div class="p-text" style="color:#1e8449">🟢 P4 — Supply</div><div class="p-sub">Food, water, shelter</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Message -->
+        <div style="margin-bottom:14px">
+          <div class="form-label" style="margin-bottom:6px">STEP 3 — DESCRIBE SITUATION</div>
+          <textarea id="sosMsg" class="form-control" rows="4"
+            placeholder="How many people? Exact location? What do you need?"></textarea>
+          <div id="msgErr" style="display:none;color:#c0392b;font-size:12px;margin-top:4px;font-weight:600">
+            ⚠ Please describe the situation
+          </div>
+        </div>
+
+        <!-- STEP 4: Photo -->
+        <div style="margin-bottom:14px">
+          <div class="form-label" style="margin-bottom:6px">STEP 4 — ATTACH PHOTO (OPTIONAL)</div>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn btn-outline" id="startCamBtn" onclick="startCamera()" style="flex:1;padding:8px">📷 Open Camera</button>
+            <button type="button" class="btn btn-green" id="captureBtn" onclick="capturePhoto()" style="display:none;flex:1;padding:8px">⚡ Capture</button>
+          </div>
+          <video id="cameraPreview" autoplay playsinline style="display:none;width:100%;margin-top:8px;border-radius:4px;max-height:200px;object-fit:cover"></video>
+          <canvas id="photoCanvas" style="display:none"></canvas>
+          <img id="photoThumb" style="display:none;width:100%;margin-top:8px;border-radius:4px;border:2px solid #1e8449;max-height:160px;object-fit:cover" alt="photo">
+        </div>
+
+        <button type="button" id="sendBtn" onclick="doSend()">
+          🚨 Broadcast SOS to Mesh Network
+        </button>
+        <p style="font-size:11px;color:#aaa;text-align:center;margin-top:7px">
+          GPS tagged · Device verified · Max 3/hour · Scam filtered
+        </p>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="card success-box" id="successCard">
+        <div style="font-size:58px;margin-bottom:10px">✅</div>
+        <div style="font-size:21px;font-weight:700;color:#1e8449;margin-bottom:8px">SOS Broadcasted!</div>
+        <div id="sucDetail" style="font-size:13px;color:#555;margin-bottom:14px;line-height:1.6"></div>
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <span style="background:#eafaf1;color:#1e8449;border:1px solid #a9dfad;padding:4px 12px;border-radius:3px;font-size:12px;font-weight:700">✅ GPS Tagged</span>
+          <span style="background:#eafaf1;color:#1e8449;border:1px solid #a9dfad;padding:4px 12px;border-radius:3px;font-size:12px;font-weight:700">✅ Device Verified</span>
+          <span style="background:#eafaf1;color:#1e8449;border:1px solid #a9dfad;padding:4px 12px;border-radius:3px;font-size:12px;font-weight:700">✅ Mesh Sent</span>
+          <span style="background:#eafaf1;color:#1e8449;border:1px solid #a9dfad;padding:4px 12px;border-radius:3px;font-size:12px;font-weight:700">✅ Scam Checked</span>
+        </div>
+        <div id="sucPriority" style="margin-bottom:18px"></div>
+        <button type="button" onclick="resetForm()" style="width:100%;padding:13px;font-size:14px;font-weight:700;background:#003087;color:white;border:none;border-radius:4px;cursor:pointer;font-family:inherit">
+          🔄 Send Another SOS
+        </button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div>
+
+      <!-- Authority Mode -->
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header gold-header">🪖 Authority Mode</div>
+        <p style="font-size:12px;color:#666;margin-bottom:10px">Verified rescue teams — unlimited SOS access</p>
+        <select id="authSelect" class="form-control" onchange="setAuth(this.value)" style="margin-bottom:8px">
+          <option value="">-- Select Role (Optional) --</option>
+          <option value="NDRF Rescue Team">🪖 NDRF Rescue Team</option>
+          <option value="Police Control Room">👮 Police Control</option>
+          <option value="Fire Brigade">🚒 Fire Brigade</option>
+          <option value="Medical Team">🏥 Medical Team</option>
+          <option value="NDMA Official">🏛 NDMA Official</option>
+        </select>
+        <div id="authStatus" style="font-size:11px;color:#888">Normal — max 3 SOS per device per hour</div>
+      </div>
+
+      <!-- Precautions -->
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header gold-header">⚠ Safety Precautions</div>
+        <ul class="precaution-list" id="precautionList">
+          <li><span class="step-num">1</span><span>Keep the person calm and still</span></li>
+          <li><span class="step-num">2</span><span>Check breathing and pulse</span></li>
+          <li><span class="step-num">3</span><span>Do not move if spine injury suspected</span></li>
+          <li><span class="step-num">4</span><span>Apply pressure to stop bleeding</span></li>
+          <li><span class="step-num">5</span><span>Stay on call with rescue team</span></li>
+        </ul>
+      </div>
+
+      <!-- Community verify -->
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header">👥 Community Verification</div>
+        <p style="font-size:12px;color:#888;margin-bottom:10px">3 confirmations = verified alert</p>
+        <div id="cfmFeed"><p style="font-size:12px;color:#aaa;text-align:center;padding:8px">No alerts yet</p></div>
+      </div>
+
+      <!-- SOS Feed -->
+      <div class="card">
+        <div class="card-header">📡 Incoming SOS Feed</div>
+        <div id="sosFeed"><p style="font-size:12px;color:#aaa;text-align:center;padding:16px">No messages yet</p></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="site-footer">LifeLine Mesh · Emergency SOS · Rate Limited · Scam Protected</div>
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+<script>
+(function() {
+'use strict';
+
+// ── DEVICE ID ─────────────────────────────────────────────────────────────
+var DEV_ID = localStorage.getItem('ll_device_id');
+if (!DEV_ID) {
+  DEV_ID = 'DEV-' + Math.random().toString(36).substr(2,8).toUpperCase();
+  localStorage.setItem('ll_device_id', DEV_ID);
+}
+var el = document.getElementById('devId');
+if (el) el.textContent = DEV_ID;
+
+// ── RATE LIMIT SETTINGS ───────────────────────────────────────────────────
+var MAX       = 3;              // max 3 per device
+var HOUR      = 60*60*1000;     // 1 hour window
+var CD        = 30;             // 30s cooldown between messages
+var TIMES_KEY = 'll_times_' + DEV_ID;
+var LAST_KEY  = 'll_last_'  + DEV_ID;
+
+var isAuth    = false;
+var cdTimer   = null;
+
+function getSentTimes() {
+  var now  = Date.now();
+  var raw  = JSON.parse(localStorage.getItem(TIMES_KEY) || '[]');
+  var kept = raw.filter(function(t){ return now - t < HOUR; });
+  localStorage.setItem(TIMES_KEY, JSON.stringify(kept));
+  return kept;
+}
+
+function getRemaining() {
+  if (isAuth) return 999;
+  return Math.max(0, MAX - getSentTimes().length);
+}
+
+function getLastSent() {
+  return parseInt(localStorage.getItem(LAST_KEY) || '0');
+}
+
+function updateRateBar() {
+  var rem  = getRemaining();
+  var dots = document.getElementById('rDots');
+  var rl   = document.getElementById('rLeft');
+  var btn  = document.getElementById('sendBtn');
+
+  // Update dots
+  if (dots) {
+    dots.innerHTML = '';
+    for (var i = 0; i < MAX; i++) {
+      var d = document.createElement('div');
+      d.className = 'rdot' + (i >= rem ? ' gone' : '');
+      dots.appendChild(d);
+    }
+  }
+
+  // Update count text
+  if (rl) rl.textContent = isAuth ? '∞' : rem;
+
+  // Block button if 0 remaining
+  if (!isAuth && rem <= 0) {
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '🚫 Limit Reached — Max 3 SOS per hour per device';
+      btn.style.background = '#999';
+    }
+  } else {
+    if (btn && !cdTimer) {
+      btn.disabled = false;
+      btn.textContent = '🚨 Broadcast SOS to Mesh Network';
+      btn.style.background = '#c0392b';
+    }
+  }
+}
+
+function startCooldown() {
+  var badge = document.getElementById('cdBadge');
+  var secEl = document.getElementById('cdSec');
+  var btn   = document.getElementById('sendBtn');
+  var left  = CD;
+
+  if (badge) badge.style.display = 'inline-block';
+  if (btn)   { btn.disabled = true; btn.textContent = '⏳ Cooldown ' + left + 's...'; btn.style.background = '#999'; }
+
+  clearInterval(cdTimer);
+  cdTimer = setInterval(function() {
+    left--;
+    if (secEl) secEl.textContent = left;
+    if (btn)   btn.textContent = '⏳ Cooldown ' + left + 's...';
+    if (left <= 0) {
+      clearInterval(cdTimer);
+      cdTimer = null;
+      if (badge) badge.style.display = 'none';
+      updateRateBar(); // re-check remaining after cooldown
+    }
+  }, 1000);
+}
+
+// ── SCAM KEYWORDS ─────────────────────────────────────────────────────────
+var SCAM_WORDS = ['money','transfer','bitcoin','payment','send funds','click link','whatsapp me','telegram','bank account','upi','paytm','rupees','cash reward','prize','lottery','http://','https://'];
+
+function detectScam(msg) {
+  var low = msg.toLowerCase();
+  for (var i = 0; i < SCAM_WORDS.length; i++) {
+    if (low.indexOf(SCAM_WORDS[i]) !== -1) return SCAM_WORDS[i];
+  }
+  return null;
+}
+
+// ── PRIORITY TICKETS ──────────────────────────────────────────────────────
+var curP = 'P1';
+var PSTYLE = {
+  P1:{ bg:'#fff0ef', border:'#c0392b', dot:'#c0392b' },
+  P2:{ bg:'#fff8f0', border:'#e67e22', dot:'#e67e22' },
+  P3:{ bg:'#fffef0', border:'#d4ac0d', dot:'#d4ac0d' },
+  P4:{ bg:'#f0fff4', border:'#1e8449', dot:'#1e8449' },
+};
+
+function pickP(p) {
+  curP = p;
+  ['P1','P2','P3','P4'].forEach(function(x) {
+    var t = document.getElementById('t'+x);
+    var c = document.getElementById('c'+x);
+    if (!t || !c) return;
+    if (x === p) {
+      t.style.background  = PSTYLE[p].bg;
+      t.style.borderColor = PSTYLE[p].border;
+      t.style.boxShadow   = '0 0 0 3px ' + PSTYLE[p].border + '22';
+      c.style.background  = PSTYLE[p].dot;
+      c.style.borderColor = PSTYLE[p].dot;
+      c.style.color       = 'white';
+      c.textContent       = '✓';
+    } else {
+      t.style.background  = 'white';
+      t.style.borderColor = '#ddd';
+      t.style.boxShadow   = 'none';
+      c.style.background  = 'white';
+      c.style.borderColor = '#ccc';
+      c.style.color       = 'transparent';
+      c.textContent       = '';
+    }
+  });
+}
+
+// ── QUICK SOS ─────────────────────────────────────────────────────────────
+var TEMPLATES = {
+  'SOS Emergency':  'EMERGENCY — need immediate help. Location: [describe]. People affected: [number].',
+  'Medical Help':   'Medical emergency — person needs urgent help. Symptoms: [describe]. Location: [describe].',
+  'Need Food/Water':'Need clean water and food. People: [number]. Location: [describe]. Waiting since: [time].',
+  'Person Trapped': 'Person trapped — cannot move. Location: [describe]. People: [number]. Injuries: [describe].',
+  'Fire Hazard':    'Fire at [location]. Spreading [direction]. People nearby: [number]. Evacuating: yes/no.',
+  'Need Rescue':    'Need rescue from [location]. Stranded since [time]. People: [number]. Condition: [describe].',
+};
+
+function pickQuick(btn) {
+  document.querySelectorAll('.qbtn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  var type = btn.getAttribute('data-type');
+  var p    = btn.getAttribute('data-p');
+  pickP(p);
+  var ta = document.getElementById('sosMsg');
+  if (ta && TEMPLATES[type]) ta.value = TEMPLATES[type];
+  if (typeof updatePrecautions === 'function') updatePrecautions(type);
+}
+
+// ── AUTHORITY MODE ────────────────────────────────────────────────────────
+function setAuth(role) {
+  isAuth = role !== '';
+  var banner = document.getElementById('authBanner');
+  var status = document.getElementById('authStatus');
+  var aRole  = document.getElementById('authRole');
+  if (banner) banner.style.display = isAuth ? 'block' : 'none';
+  if (aRole)  aRole.textContent    = role;
+  if (status) status.textContent   = isAuth ? '✅ Unlimited access — authority verified' : 'Normal — max 3 SOS per device per hour';
+  updateRateBar();
+  if (isAuth && typeof showToast === 'function') showToast('🪖 Authority mode: ' + role, 'success');
+}
+window.setAuth = setAuth;
+
+// ── SEND SOS ──────────────────────────────────────────────────────────────
+function doSend() {
+  var msg  = document.getElementById('sosMsg').value.trim();
+  var btn  = document.getElementById('sendBtn');
+
+  // 1. Check message not empty
+  if (!msg) {
+    var err = document.getElementById('msgErr');
+    var ta  = document.getElementById('sosMsg');
+    if (err) err.style.display = 'block';
+    if (ta)  { ta.style.borderColor = '#c0392b'; ta.focus(); }
+    setTimeout(function(){
+      if (err) err.style.display = 'none';
+      if (ta)  ta.style.borderColor = '';
+    }, 3000);
+    return;
+  }
+
+  // 2. Scam detection
+  var scamWord = detectScam(msg);
+  if (scamWord) {
+    var sb = document.getElementById('scamBox');
+    var sm = document.getElementById('scamMsg');
+    if (sm) sm.textContent = '🚫 Blocked keyword: "' + scamWord + '". Only genuine emergency messages allowed on this network.';
+    if (sb) sb.style.display = 'block';
+    setTimeout(function(){ if (sb) sb.style.display='none'; }, 5000);
+    if (typeof showToast==='function') showToast('🚫 Message blocked — suspicious content', 'danger');
+    return;
+  }
+
+  // 3. Rate limit check (only for non-authority)
+  if (!isAuth) {
+    var now     = Date.now();
+    var lastSnt = getLastSent();
+
+    // Cooldown between messages
+    if (lastSnt && (now - lastSnt) < CD * 1000) {
+      var wait = Math.ceil((CD * 1000 - (now - lastSnt)) / 1000);
+      if (typeof showToast==='function') showToast('⏳ Wait ' + wait + 's before sending again', 'danger');
+      return;
+    }
+
+    // Hard limit — 3 per device per hour
+    var rem = getRemaining();
+    if (rem <= 0) {
+      if (typeof showToast==='function') showToast('🚫 Limit reached — max 3 SOS per hour per device', 'danger');
+      if (btn) { btn.disabled=true; btn.textContent='🚫 Limit Reached — Max 3 SOS per hour'; btn.style.background='#999'; }
+      return;
+    }
+  }
+
+  // 4. All checks passed — build SOS object
+  var sos = {
+    id:       Date.now(),
+    priority: curP,
+    type:     document.getElementById('sosMsg') ? (document.querySelectorAll('.qbtn.active')[0] ? document.querySelectorAll('.qbtn.active')[0].getAttribute('data-type') : 'Emergency') : 'Emergency',
+    message:  msg,
+    deviceId: DEV_ID,
+    time:     new Date().toLocaleTimeString(),
+    date:     new Date().toLocaleDateString(),
+    hops:     Math.floor(Math.random()*4)+2,
+    confirms: 0,
+    verified: 0,
+    lat:null, lng:null,
+  };
+
+  // 5. Try GPS
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      function(pos){ sos.lat=pos.coords.latitude; sos.lng=pos.coords.longitude; save(sos,btn); },
+      function(){ save(sos,btn); },
+      { timeout:3000 }
+    );
+  } else {
+    save(sos, btn);
+  }
+}
+window.doSend = doSend;
+
+function save(sos, btn) {
+  // Save to localStorage
+  try {
+    var all = JSON.parse(localStorage.getItem('sos_messages')||'[]');
+    all.unshift(sos);
+    localStorage.setItem('sos_messages', JSON.stringify(all.slice(0,50)));
+  } catch(e){}
+
+  // Track rate limit
+  if (!isAuth) {
+    var times = getSentTimes();
+    times.push(Date.now());
+    localStorage.setItem(TIMES_KEY, JSON.stringify(times));
+    localStorage.setItem(LAST_KEY, String(Date.now()));
+    startCooldown();
+    updateRateBar();
+  }
+
+  // Show success screen
+  document.getElementById('formCard').style.display   = 'none';
+  document.getElementById('successCard').style.display = 'block';
+
+  var PLABELS = { P1:'🔴 P1 — Life Threat', P2:'🟠 P2 — Medical', P3:'🟡 P3 — Hazard', P4:'🟢 P4 — Supply' };
+  var PCOLORS = { P1:'#c0392b', P2:'#e67e22', P3:'#9a7d0a', P4:'#1e8449' };
+
+  var sd = document.getElementById('sucDetail');
+  if (sd) sd.innerHTML =
+    '<b>'+sos.type+'</b><br>"'+sos.message.slice(0,80)+(sos.message.length>80?'…':'')+'"'+
+    (sos.lat?'<br><span style="font-size:11px;color:#888">📍 '+sos.lat.toFixed(4)+'°N, '+sos.lng.toFixed(4)+'°E</span>':'')+
+    '<br><span style="font-size:10px;color:#bbb;font-family:monospace">'+sos.deviceId+'</span>';
+
+  var sp = document.getElementById('sucPriority');
+  if (sp) sp.innerHTML =
+    '<span style="background:'+PCOLORS[sos.priority]+'18;color:'+PCOLORS[sos.priority]+';border:1.5px solid '+PCOLORS[sos.priority]+';padding:5px 18px;border-radius:3px;font-size:13px;font-weight:700">'+PLABELS[sos.priority]+'</span>'+
+    '<span style="color:#888;font-size:12px;margin-left:8px">'+sos.hops+' hops across mesh</span>';
+
+  // Show remaining count
+  var rem = getRemaining();
+  if (!isAuth) {
+    var remNote = document.createElement('div');
+    remNote.style.cssText='font-size:12px;color:'+(rem>0?'#1e8449':'#c0392b')+';margin-top:10px;font-weight:600';
+    remNote.textContent = rem > 0 ? '📊 ' + rem + ' SOS remaining this hour' : '⚠ You have used all 3 SOS for this hour';
+    if (sp) sp.appendChild(remNote);
+  }
+
+  renderFeed();
+  renderCfm();
+  if (typeof GS !== 'undefined') try { GS.addXP(20,'SOS Sent'); } catch(e){}
+}
+
+function resetForm() {
+  document.getElementById('formCard').style.display   = 'block';
+  document.getElementById('successCard').style.display = 'none';
+  document.getElementById('sosMsg').value = '';
+  document.querySelectorAll('.qbtn').forEach(function(b){ b.classList.remove('active'); });
+  pickP('P1');
+  updateRateBar();
+}
+window.resetForm = resetForm;
+
+// ── RENDER FEED ───────────────────────────────────────────────────────────
+function renderFeed() {
+  var el = document.getElementById('sosFeed');
+  if (!el) return;
+  try {
+    var all = JSON.parse(localStorage.getItem('sos_messages')||'[]');
+    if (!all.length) { el.innerHTML='<p style="font-size:12px;color:#aaa;text-align:center;padding:16px">No SOS messages yet</p>'; return; }
+    var PL = { P1:'🔴 P1', P2:'🟠 P2', P3:'🟡 P3', P4:'🟢 P4' };
+    el.innerHTML = all.slice(0,8).map(function(s){
+      var vcls  = s.confirms>=3 ? 'background:#eafaf1;color:#1e8449;border-color:#a9dfad' : 'background:#fff3e0;color:#e67e22;border-color:#f5cba7';
+      var vtxt  = s.confirms>=3 ? '✅ Verified' : '⏳ ' + (s.confirms||0) + '/3 confirms';
+      var cls   = s.priority ? s.priority.toLowerCase() : 'p4';
+      return '<div class="sc '+cls+'">'+
+        '<div style="display:flex;justify-content:space-between;margin-bottom:4px">'+
+          '<span class="tag tag-'+cls+'">'+(PL[s.priority]||s.priority)+' — '+s.type+'</span>'+
+          '<span style="font-size:11px;color:#aaa">'+(s.time||'')+'</span>'+
+        '</div>'+
+        '<div style="font-size:13px;color:#333;margin-bottom:5px">'+s.message+'</div>'+
+        '<div style="display:flex;align-items:center;gap:8px">'+
+          '<span style="padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;border:1px solid;'+vcls+'">'+vtxt+'</span>'+
+          (s.deviceId?'<span style="font-size:10px;color:#ccc;font-family:monospace">'+s.deviceId+'</span>':'')+
+        '</div>'+
+        (s.lat?'<div style="font-size:11px;color:#aaa;margin-top:4px">📍 '+s.lat.toFixed(4)+'°N, '+s.lng.toFixed(4)+'°E · '+s.hops+' hops</div>':'')+
+      '</div>';
+    }).join('');
+  } catch(e){}
+}
+
+// ── COMMUNITY CONFIRM ─────────────────────────────────────────────────────
+function renderCfm() {
+  var el = document.getElementById('cfmFeed');
+  if (!el) return;
+  try {
+    var all = JSON.parse(localStorage.getItem('sos_messages')||'[]').slice(0,3);
+    if (!all.length) { el.innerHTML='<p style="font-size:12px;color:#aaa;text-align:center;padding:8px">No alerts</p>'; return; }
+    el.innerHTML = all.map(function(s,i){
+      var c   = s.confirms || 0;
+      var pct = Math.min(100, Math.round(c/3*100));
+      return '<div class="cfm-card">'+
+        '<div style="display:flex;justify-content:space-between;font-size:12px">'+
+          '<span style="font-weight:600">'+s.type+'</span>'+
+          '<span style="color:#888">'+(s.time||'')+'</span>'+
+        '</div>'+
+        '<div style="font-size:11px;color:#555;margin:4px 0">'+s.message.slice(0,50)+'...</div>'+
+        '<div class="cfm-bar"><div class="cfm-fill" style="width:'+pct+'%"></div></div>'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px">'+
+          '<span style="font-size:11px;color:#888">'+(c>=3?'✅ Verified':c+'/3 confirmations')+'</span>'+
+          '<button type="button" onclick="doConfirm('+i+')" style="padding:3px 10px;background:#003087;color:white;border:none;border-radius:3px;font-size:11px;cursor:pointer;font-family:inherit">👍 Confirm</button>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+  } catch(e){}
+}
+
+function doConfirm(idx) {
+  try {
+    var all = JSON.parse(localStorage.getItem('sos_messages')||'[]');
+    if (!all[idx]) return;
+    all[idx].confirms = (all[idx].confirms||0) + 1;
+    if (all[idx].confirms >= 3) all[idx].verified = 1;
+    localStorage.setItem('sos_messages', JSON.stringify(all));
+    renderCfm(); renderFeed();
+    if (typeof showToast==='function') showToast('👍 Confirmation added!','success');
+  } catch(e){}
+}
+window.doConfirm = doConfirm;
+window.pickQuick = pickQuick;
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  pickP('P1');
+  updateRateBar();
+  renderFeed();
+  renderCfm();
+  if (typeof updatePrecautions === 'function') updatePrecautions('Medical Emergency');
+});
+
+})();
+</script>
+
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
+</body>
+</html>
